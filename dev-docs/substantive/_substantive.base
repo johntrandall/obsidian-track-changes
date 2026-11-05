@@ -15,6 +15,10 @@ properties:
     displayName: Agent on it
   question:
     displayName: Question
+  topic:
+    displayName: Topic
+  topic_order:
+    displayName: Reading position
   recommendation:
     displayName: Recommendation
   unblocks:
@@ -54,10 +58,39 @@ properties:
   undo:
     displayName: Undo
 views:
+  - type: table
+    name: 0 · ONE TOPIC AT A TIME
+    filters:
+      and:
+        - topic != ""
+        - status != "withdrawn"
+        - status != "draft"
+        - _human_verdict != "processed"
+        - _human_verdict != "moot"
+        - _human_verdict != "agents drafting"
+        - _human_verdict != "agent editing"
+        - _human_verdict != "agent drafting"
+    groupBy:
+      property: topic
+      direction: ASC
+    order:
+      - file.name
+      - title
+      - topic_order
+      - _human_verdict
+      - kind
+      - weight
+      - question
+      - recommendation
+      - asked_by
+    sort:
+      - property: topic_order
+        direction: ASC
   - type: kanban
     name: 1 · DESIGN DECISIONS
     filters:
       and:
+        - 'status != "applied" || (source != "chat" && source != "relay")'
         - status != "withdrawn"
         - status != "draft"
         - kind != "discussion"
@@ -65,6 +98,101 @@ views:
         - _human_verdict != "agents drafting"
         - _human_verdict != "agent editing"
         - _human_verdict != "agent drafting"
+    groupBy:
+      property: _human_verdict
+      direction: ASC
+    groupOrder:
+      - cycle operations
+      - documents to review
+      - new decisions
+      - returning decisions
+      - yes, show me
+      - yes, just do it
+      - no
+      - revise proposal
+      - revise card
+      - snoozed
+      - later
+      - after POC
+      - after MVP
+      - talk
+      - agent working
+      - agent waiting
+      - agent scheduled
+    order:
+      - title
+      - file.name
+      - kind
+      - weight
+      - working_by
+      - asked_by
+      - recommendation
+      - previous_verdict
+      - moved_at
+      - waiting_on
+      - revisit_when
+      - unblocks
+      - asked_at
+  - type: kanban
+    name: 1a · QUICK CARDS
+    filters:
+      and:
+        - 'status != "applied" || (source != "chat" && source != "relay")'
+        - status != "withdrawn"
+        - status != "draft"
+        - kind != "discussion"
+        - _human_verdict != "processed"
+        - _human_verdict != "agents drafting"
+        - _human_verdict != "agent editing"
+        - _human_verdict != "agent drafting"
+        - weight == "quick"  # rename-ok: weight: the field's name until attention_weight is built
+    groupBy:
+      property: _human_verdict
+      direction: ASC
+    groupOrder:
+      - documents to review
+      - new decisions
+      - returning decisions
+      - yes, show me
+      - yes, just do it
+      - no
+      - revise proposal
+      - revise card
+      - snoozed
+      - later
+      - after POC
+      - after MVP
+      - talk
+      - agent working
+      - agent waiting
+      - agent scheduled
+    order:
+      - title
+      - file.name
+      - kind
+      - weight
+      - working_by
+      - asked_by
+      - recommendation
+      - previous_verdict
+      - moved_at
+      - waiting_on
+      - revisit_when
+      - unblocks
+      - asked_at
+  - type: kanban
+    name: 1b · BIG CARDS
+    filters:
+      and:
+        - 'status != "applied" || (source != "chat" && source != "relay")'
+        - status != "withdrawn"
+        - status != "draft"
+        - kind != "discussion"
+        - _human_verdict != "processed"
+        - _human_verdict != "agents drafting"
+        - _human_verdict != "agent editing"
+        - _human_verdict != "agent drafting"
+        - weight == "big"  # rename-ok: weight: the field's name until attention_weight is built
     groupBy:
       property: _human_verdict
       direction: ASC
@@ -150,8 +278,9 @@ views:
   - type: table
     name: 4 · PROCESSED
     filters:
-      and:
+      or:
         - status == "applied"
+        - _human_verdict == "moot"
     order:
       - file.name
       - title
@@ -195,6 +324,7 @@ views:
       property: _human_verdict
       direction: ASC
     groupOrder:
+      - cycle operations
       - documents to review
       - new decisions
       - returning decisions

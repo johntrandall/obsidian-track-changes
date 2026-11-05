@@ -83,7 +83,7 @@ Any number of options, combinations allowed; each labelled recommended, fallback
 
 ## Recommendation
 
-**[fill in: one option, or yes/no; never a no: invert the question instead].** [fill in: the reason, in a sentence or two; what the seat does on a yes]
+**[fill in: one option, or yes/no; never a no: invert the question instead].** [fill in: its strength, strong, moderate or weak, and why in one clause: the evidence's mark (Verified, Observed or Inferred), how close the alternatives are, or whether the human's preference rather than the facts should decide.] [fill in: the reason, in a sentence or two; what the seat does on a yes]
 
 ## History
 
