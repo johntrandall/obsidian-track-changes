@@ -6,7 +6,7 @@ event: "request"
 date: 2026-11-04
 from: "watchbill-architect-ho14 (watchbill's lead designer, session b702b191-b0aa-4d74-9b57-51b7c96c8144), filed on John's yes, just do it on the card Design history leaves the prose, for every system (2026-11-04 about 19:55); drafted by the history council of watchbill's design seat"
 commit: ""
-processed: null                  # the receiving seat writes: "YYYY-MM-DD: <what became of it>"
+processed: "2026-11-05: shipped in obsidian-track-changes-agent 0.4.0 (main f2a573f), items 1-7 (item 2 as check warns only), amended per watchbill-architect-ho14 and design-ho37 (\\n-only strip, definition line from the quote note front matter, --cite gated on probe and plugin jtr.12, check --strict); two cold-verifier passes"
 track_changes: ignore            # a draft in watchbill's vault; names footnote syntax only in fenced blocks
 ---
 
