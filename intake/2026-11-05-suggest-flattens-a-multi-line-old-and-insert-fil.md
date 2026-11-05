@@ -6,7 +6,7 @@ event: "finding"
 date: 2026-11-05
 from: "watchbill-subsystem-design-ho40 (session 14a39ef9-9447-4bf7-ba6e-492b95aaf7ee)"
 commit: ""
-processed: null                  # the receiving seat writes: "YYYY-MM-DD: <what became of it>"
+processed: "2026-11-05: fixed in obsidian-track-changes-agent 0.4.1 (main, pushed umbridge): a multi-line --old keeps the file's exact line breaks (reject restores byte for byte); --insert-file inserts the file exactly, final newlines included; suggest refuses CriticMarkup syntax on any side; cold-verified, no defects"
 ---
 
 ## What this is
