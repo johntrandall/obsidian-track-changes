@@ -310,7 +310,7 @@ views:
       - moved_at
       - asked_by
   - type: kanban
-    name: 6 · TOPICS TO DISCUSS
+    name: 6 · DISCUSSIONS
     filters:
       and:
         - status != "withdrawn"
