@@ -12,7 +12,7 @@ First: `herdr-lifecycle relieve --from trackchg-architect-ho2`, then `herdr-life
 
 ## In flight at handoff
 
-1. **Agent tool 0.4.0 ("history leaves the prose", agent half)**: SHIPPED 2026-11-05 (main f2a573f, pushed umbridge, two cold-verifier passes green); watchbill-architect-ho14 told. Nothing left here.
+1. **Agent tool**: 0.4.0 (history half) and 0.4.1 (suggest keeps line breaks; refuses CriticMarkup syntax) SHIPPED 2026-11-05, main 706185c. Nothing left here.
 2. **Plugin half (to build as 2.3.0-jtr.12)**: intakes `intake/2026-11-04-design-history-01-the-paired-strip.md` (plugin request 1) and `-03-the-plugin-verdict-time-removal-and-panel.md` (4 items). The strip must match the agent tool byte for byte: work from the agent tool's `tests/fixtures/approval/q-references.json` (its `expression` field, `\n`-only, the order: after marks resolved and LF), write it WITHOUT regex lookbehind (the iPad's WebKit), and test on V8 and WebKit. Watchbill's answers (ho14, design-ho37): agent tool `--cite` refuses unless the vault's plugin is at least jtr.12, so jtr.12 must carry the strip. Design: `~/dev/claude-plugin-watchbill/dev-docs/runs/2026-11-04-design-history-out-of-prose/design.md` and audit.md. Questions to watchbill-architect-ho14.
 3. Build queue items 15 (done in 0.3.3), 16 (plugin clears/shows resolved-by), 17 (comments on heading lines). Waiting on John: withdraw card (built, build/withdraw 0.4.1 needs rebase onto 0.4.x), code-block spike (D13 mock), golden-image Accessibility grants, the board's other open cards.
 
