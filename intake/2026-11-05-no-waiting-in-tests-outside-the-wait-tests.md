@@ -6,7 +6,7 @@ event: "request"
 date: 2026-11-05
 from: "watchbill-helper-gui-tui (session 72014572-defb-4612-ba44-48e883992186)"
 commit: ""
-processed: null                  # the receiving seat writes: "YYYY-MM-DD: <what became of it>"
+processed: "2026-11-05: agent tool 0.4.2 (main, pushed umbridge): every test but the two wait tests already ran with both waits at 0; the two wait tests now wait 0.3 s and 0.5 s (were 1 s and 3 s); README documents QUIET=0 and VERIFY_DELAY=0 as the supported test seam (a contract). The plugin's own tests have no waits. The watch tests poll by design (waiting is the behaviour they test)"
 ---
 
 ## Start here
