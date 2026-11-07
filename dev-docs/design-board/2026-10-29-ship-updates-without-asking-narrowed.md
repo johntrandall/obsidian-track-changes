@@ -85,7 +85,7 @@ May the obsidian-track-changes architect ship updates without asking, narrowed t
 ## Links
 
 - [[intake/2026-10-29-auto-ship-standing-autonomy|Watchbill's intake note]]
-- [[dev-docs/substantive/2026-10-23-release-track-changes-2-3-0-jtr-9|Release jtr.9 (would ship on yes, with its render seen)]]
+- [[dev-docs/design-board/2026-10-23-release-track-changes-2-3-0-jtr-9|Release jtr.9 (would ship on yes, with its render seen)]]
 
 ## The human's words
 

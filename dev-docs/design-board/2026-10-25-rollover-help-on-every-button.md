@@ -77,7 +77,7 @@ No design change: the buttons behave as before; each gains hover text. Examples:
 
 ## Links
 
-- [[dev-docs/substantive/2026-10-23-release-track-changes-2-3-0-jtr-9|Release Track Changes 2.3.0-jtr.9 (ships it)]]
+- [[dev-docs/design-board/2026-10-23-release-track-changes-2-3-0-jtr-9|Release Track Changes 2.3.0-jtr.9 (ships it)]]
 
 ## The human's words
 

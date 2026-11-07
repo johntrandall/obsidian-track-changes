@@ -85,8 +85,8 @@ Add an infra-agent account to the golden image now, while it is open for the Acc
 
 - [Golden image inventory](file:///Users/johnrandall/admin-technical/inventories/vm-images/macos-15.7-l2-dev.md)
 - [ADR-048, the VM image layers](file:///Users/johnrandall/admin-technical/ADRs/ADR-048-VM-Image-Layer-Architecture.md)
-- [[dev-docs/substantive/2026-10-23-accessibility-grants-in-the-golden-vm|Accessibility grants in the golden VM (same image pass)]]
-- [[dev-docs/substantive/2026-10-23-tailscale-in-the-golden-vm-image|Tailscale in the golden VM image (same image pass)]]
+- [[dev-docs/design-board/2026-10-23-accessibility-grants-in-the-golden-vm|Accessibility grants in the golden VM (same image pass)]]
+- [[dev-docs/design-board/2026-10-23-tailscale-in-the-golden-vm-image|Tailscale in the golden VM image (same image pass)]]
 
 ## The human's words
 

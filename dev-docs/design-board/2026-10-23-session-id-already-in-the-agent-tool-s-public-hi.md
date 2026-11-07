@@ -81,7 +81,7 @@ Excuse the two trailer lines already public in the agent tool's 0.1.11 commit (a
 
 - [Public repository history](https://github.com/johntrandall/claude-plugin-obsidian-track-changes-agent/commits/main)
 - [Release procedure](file:///Users/johnrandall/dev/claude-plugin-obsidian-track-changes-agent/release/README.md)
-- [[dev-docs/substantive/2026-10-23-publish-the-agent-tool-0-2-0|Publish the agent tool 0.2.0 (your yes)]]
+- [[dev-docs/design-board/2026-10-23-publish-the-agent-tool-0-2-0|Publish the agent tool 0.2.0 (your yes)]]
 
 ## The human's words
 

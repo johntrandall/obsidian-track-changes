@@ -85,12 +85,12 @@ Keep one log per vault of every Track Changes action (accept, reject, resolve, r
 
 ## History
 
-- 2026-10-23: watchbill asked for a signed record of your property edits (card [[dev-docs/substantive/2026-10-23-confirm-signed-property-edits|Confirm: signed property edits]], still open); this card supersedes it.
+- 2026-10-23: watchbill asked for a signed record of your property edits (card [[dev-docs/design-board/2026-10-23-confirm-signed-property-edits|Confirm: signed property edits]], still open); this card supersedes it.
 - 2026-10-25, you in chat (verbatim): "There should be logging of every action, agentic and human"; then: "You are a watchbill architect. Use the card based system for decisions".
 
 ## Links
 
-- [[dev-docs/substantive/2026-10-23-confirm-signed-property-edits|Confirm: signed property edits (superseded by this card)]]
+- [[dev-docs/design-board/2026-10-23-confirm-signed-property-edits|Confirm: signed property edits (superseded by this card)]]
 - [[dev-docs/runs/2026-10-23-signed-property-edits/exchange|The exchange with watchbill on property edits]]
 - [[dev-docs/build-queue|Build queue (item 11)]]
 

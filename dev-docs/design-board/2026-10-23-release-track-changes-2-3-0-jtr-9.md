@@ -122,7 +122,7 @@ Type under the last *John* heading, or answer in chat; drag the card to **revise
 
 ### trackchg-architect · 2026-10-25 23:24
 
-jtr.9 now also carries a rollover on every button in the review panel and the overview (your instruction of 2026-10-25; landed 5398bd5, [[dev-docs/substantive/2026-10-25-rollover-help-on-every-button|its card]]). Four changes ride in this release: the comment-count fix, Approve with resolved comments, the approval indicator, and the rollovers.
+jtr.9 now also carries a rollover on every button in the review panel and the overview (your instruction of 2026-10-25; landed 5398bd5, [[dev-docs/design-board/2026-10-25-rollover-help-on-every-button|its card]]). Four changes ride in this release: the comment-count fix, Approve with resolved comments, the approval indicator, and the rollovers.
 
 ### trackchg-architect-ho2 · 2026-10-30 12:47
 

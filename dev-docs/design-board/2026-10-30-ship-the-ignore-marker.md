@@ -52,7 +52,7 @@ Ship the ignore marker (a note whose front matter says track_changes: ignore kee
 
 ## Why this is being asked
 
-**Start here.** This card confirms a feature you asked for in another project's tab. A request that reaches this project second-hand counts as a lead until you confirm it here or in chat, so the feature is built on branches but nothing ships until you say yes. With a yes, the agent tool's part goes live at once (version 0.3.3), and the plugin's part rides in the next fork release, which still needs its own yes (the card [[dev-docs/substantive/2026-10-23-release-track-changes-2-3-0-jtr-9|Release Track Changes 2.3.0-jtr.9]]).
+**Start here.** This card confirms a feature you asked for in another project's tab. A request that reaches this project second-hand counts as a lead until you confirm it here or in chat, so the feature is built on branches but nothing ships until you say yes. With a yes, the agent tool's part goes live at once (version 0.3.3), and the plugin's part rides in the next fork release, which still needs its own yes (the card [[dev-docs/design-board/2026-10-23-release-track-changes-2-3-0-jtr-9|Release Track Changes 2.3.0-jtr.9]]).
 
 **Terms.**
 - **Mark:** a CriticMarkup suggestion, comment or highlight in a note (`{++…++}`, `{>>…<<}` and so on).
@@ -91,7 +91,7 @@ Design: [[dev-docs/runs/2026-10-30-ignore-marker/design|the ignore marker design
 
 - [[intake/2026-10-30-an-ignore-marker-for-a-document-s-marks-john-app|The intake from watchbill]]
 - [[dev-docs/runs/2026-10-30-ignore-marker/design|The design]]
-- [[dev-docs/substantive/2026-10-23-release-track-changes-2-3-0-jtr-9|The fork release card]]
+- [[dev-docs/design-board/2026-10-23-release-track-changes-2-3-0-jtr-9|The fork release card]]
 
 ## The human's words
 

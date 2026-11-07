@@ -79,8 +79,8 @@ Let an agent withdraw a pending suggestion its own role wrote (restoring the ori
 
 ## Links
 
-- [[dev-docs/substantive/2026-10-25-log-every-action-agentic-and-human|Log every action (the record this will also write to, on your yes there)]]
-- [[dev-docs/substantive/2026-10-26-own-the-ambiguity-callouts-list-open-questions|Own the AMBIGUITY callouts (0.4.0, which this follows)]]
+- [[dev-docs/design-board/2026-10-25-log-every-action-agentic-and-human|Log every action (the record this will also write to, on your yes there)]]
+- [[dev-docs/design-board/2026-10-26-own-the-ambiguity-callouts-list-open-questions|Own the AMBIGUITY callouts (0.4.0, which this follows)]]
 
 ## The human's words
 
