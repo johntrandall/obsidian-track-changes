@@ -74,6 +74,10 @@ review_marks: []          # a Track Changes review card: the suggestions it wait
 
 **Binds:** [fill in: the seats whose behaviour changes] · **Your part:** [fill in: what he does after a yes, blocking or queued; or nothing new; when it changes a gate or a field, the steward's records step comes before the landing] · **Does not change:** [fill in: what a reader might assume changes]
 
+## Unknowns
+
+- (none: a fact the decision depends on that nobody has checked is added with `watchbill decide --unknown CARD WHAT --test TEXT --cheap|--expensive --why TEXT`; a cheap test is run before the card reaches the human and filled with `decide --result CARD U1 TEXT --mark Verified|Observed|Inferred`; an expensive one is put to him first, why in the line)
+
 ## Options and consequences
 
 Any number of options, combinations allowed; each labelled recommended, fallback, viable or not viable, with the reason. A simple yes/no card needs only yes and no.
