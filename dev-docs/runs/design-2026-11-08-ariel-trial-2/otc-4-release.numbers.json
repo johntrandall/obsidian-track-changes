@@ -1,0 +1,45 @@
+{
+ "E": {
+  "ARCH>BLD#1": 1,
+  "ARCH>GHREL#1": 11,
+  "ARCH>HIST#1": 9,
+  "ARCH>HU#1": 18,
+  "ARCH>TVS#1": 6,
+  "ARCH>UPD#1": 12,
+  "ARCH>VER#1": 4,
+  "BLD>ARCH#1": 3,
+  "BLD>SRC#1": 2,
+  "BRAT>PLUGDIR#1": 15,
+  "GHREL>BRAT#1": 14,
+  "HIST>REM#1": 10,
+  "OBS>PLUG#1": 17,
+  "PLUGDIR>OBS#1": 16,
+  "SHOT>ARCH#1": 8,
+  "TVS>SHOT#1": 7,
+  "UPD>PLUGDIR#1": 13,
+  "VER>ARCH#1": 5
+ },
+ "G": {
+  "ext": 2,
+  "sess": 1
+ },
+ "N": {
+  "ARCH": 9,
+  "BLD": 10,
+  "BRAT": 14,
+  "GHREL": 6,
+  "HIST": 4,
+  "HU": 8,
+  "OBS": 15,
+  "PLUG": 16,
+  "PLUGDIR": 7,
+  "REM": 5,
+  "SHOT": 3,
+  "SRC": 2,
+  "TITLE": 1,
+  "TVS": 12,
+  "UPD": 13,
+  "VER": 11
+ },
+ "retired": {}
+}

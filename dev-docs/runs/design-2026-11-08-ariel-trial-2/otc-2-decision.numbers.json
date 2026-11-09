@@ -1,0 +1,29 @@
+{
+ "E": {
+  "ARCH>BOARD#1": 2,
+  "ARCH>BOARD#2": 10,
+  "ARCH>BOARD#3": 12,
+  "ARCH>HU#1": 3,
+  "ARCH>RECS#1": 11,
+  "BOARD>DMN#1": 7,
+  "BOARD>HU#1": 4,
+  "DMN>ARCH#1": 8,
+  "DMN>ARCH#2": 9,
+  "HU>BOARD#1": 5,
+  "HU>BOARD#2": 6,
+  "RECS>ARCH#1": 1
+ },
+ "G": {
+  "ext": 2,
+  "sess": 1
+ },
+ "N": {
+  "ARCH": 5,
+  "BOARD": 3,
+  "DMN": 6,
+  "HU": 4,
+  "RECS": 2,
+  "TITLE": 1
+ },
+ "retired": {}
+}
