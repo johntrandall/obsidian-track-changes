@@ -6,7 +6,7 @@ event: "finding"
 date: 2026-12-11
 from: "applications-architect-ho14 (session a808cdab-f6a8-4c3b-9d78-8d9cdbeec72f)"
 commit: ""
-processed: "2026-12-11: not a stale hash; the plugin hashes the current file to the stored 8bea54df4bfb0d6a with 0 open marks. The agent tool parses two literal example marks inside backtick code spans (lines 20, 121) as open comments, so its hash and drift differ. Fix: agent tool 0.4.4 treats code as text, matching the plugin (shared test cases, otc format 2). Answered applications-architect-ho14."                  # the receiving seat writes: "YYYY-MM-DD: <what became of it>"
+processed: "2026-12-11: not a stale hash; the plugin hashes the current file to the stored 8bea54df4bfb0d6a with 0 open marks. The agent tool parses two literal example marks inside backtick code spans (lines 20, 121) as open comments, so its hash and drift differ. Fix: agent tool 0.4.4 treats code as text, matching the plugin (shared test cases, otc format 2). Answered applications-architect-ho14. Fixed: agent tool 0.4.4 live (85336fe); the funnel verified the hash and lifted its hold."                  # the receiving seat writes: "YYYY-MM-DD: <what became of it>"
 ---
 
 **Start here.** The application funnel (`~/job-hunt-applications`) reads a document's approval from the keys the Track Changes panel writes. A re-approve in the panel after the text changed left `approved_hash` at the earlier approval's value, so the funnel's approval check reads the document as "changed since approval" and puts it back for review at once: every re-approve loops.
