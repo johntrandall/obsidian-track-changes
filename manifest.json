@@ -6,5 +6,6 @@
   "description": "Review CriticMarkup suggestions in a side panel. Accept, reject, or reply.",
   "author": "Phil Baum",
   "authorUrl": "https://github.com/philphilphil",
-  "isDesktopOnly": false
+  "isDesktopOnly": false,
+  "otcFormat": 2
 }

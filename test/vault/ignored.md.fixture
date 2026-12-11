@@ -1,6 +1,6 @@
 ---
 title: Ignored fixture
-track_changes: ignore
+otc_mode: ignore
 review: whole
 ---
 # VM fixture

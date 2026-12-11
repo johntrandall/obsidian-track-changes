@@ -15,6 +15,8 @@ class ItemView extends View {
     this.leaf = leaf;
     this.app = leaf.app;
     this.containerEl = leaf.view.containerEl;
+    // The panel's aria-live region lives outside contentEl.
+    this.containerEl.createDiv ??= () => ({ setText() {} });
     this.contentEl = { addClass() {} };
   }
   registerEvent() {}
@@ -72,7 +74,7 @@ function fixture() {
     updateOptions() {},
   };
   const plugin = new Plugin();
-  plugin.app = { workspace, vault: { on() {}, process: async (_file, fn) => fn("{++x++}") } };
+  plugin.app = { workspace, metadataCache: { on() {} }, vault: { on() {}, process: async (_file, fn) => fn("{++x++}") } };
   plugin.settings = {};
   function newLeaf(document, file) {
     const view = file ? new MarkdownView() : new View();

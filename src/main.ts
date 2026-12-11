@@ -19,7 +19,9 @@ import { REVIEW_VIEW_TYPE, ReviewPanelView, confirmAction, type PanelHost } from
 import { OVERVIEW_VIEW_TYPE, PendingOverviewView, type OverviewHost } from "./panel/overview";
 import { VaultIndex } from "./vault-index";
 import { describeSummary, ignoreRefusal, totals } from "./pending";
-import { buildAnchor, openReviewCounts } from "./approval";
+import { acceptKeepText, approveText, describeApproval, approvalStateSync } from "./approval";
+import { patchFrontmatter, modePatch, restoreLines, showPatch, splitFrontmatter, withdrawText, type Shows } from "./otc-format";
+import { APPROVAL_DIFF_VIEW_TYPE, ApprovalDiffView } from "./panel/approval-diff";
 import {
   applyEdits,
   rebaseEdits,
@@ -149,6 +151,10 @@ export default class TrackChangesCriticMarkupPlugin extends Plugin {
 
     // Per-window review panel registration.
     this.registerView(REVIEW_VIEW_TYPE, (leaf) => this.makeReviewView(leaf));
+    this.registerView(APPROVAL_DIFF_VIEW_TYPE, (leaf) => new ApprovalDiffView(leaf, {
+      approvedTextFor: (file) => this.approvedTextFor(file),
+      currentTextOf: (file) => this.currentSourceOf(file),
+    }));
 
     // CodeMirror 6 inline decorations.
     this.editorExtensions.push(this.makeDecorationExtension());
@@ -527,6 +533,11 @@ export default class TrackChangesCriticMarkupPlugin extends Plugin {
    */
   refreshAfterSettingsChange(): void {
     this.rerenderReadingViews();
+    this.refreshPanels();
+  }
+
+  /** Repaint every open review panel (any settings change; review panel v2). */
+  refreshPanels(): void {
     this.app.workspace.getLeavesOfType(REVIEW_VIEW_TYPE).forEach((leaf) => {
       if (leaf.view instanceof ReviewPanelView) leaf.view.rebuildCards();
     });
@@ -575,6 +586,12 @@ export default class TrackChangesCriticMarkupPlugin extends Plugin {
       revealOffset: (file, offset, length, flashChip) =>
         this.revealOffsetInEditor(file, offset, length, flashChip ?? false, leaf),
       approveDocument: (file) => this.approveDocument(file),
+      withdrawApproval: (file) => this.withdrawApproval(file),
+      setTrackedMode: (file, on) => this.setTrackedMode(file, on),
+      vaultShows: () => ({ resolved: this.settings.panelShowResolved, highlights: this.settings.panelShowHighlights }),
+      setShows: (file, shows) => this.setShows(file, shows),
+      acceptKeepApproved: (file, edits) => this.acceptKeepApproved(file, edits),
+      seeWhatChanged: (file) => void this.openApprovalDiff(file),
       isFileOpen: (file) => this.app.workspace.getLeavesOfType("markdown").some(
         (candidate) => candidate.view instanceof MarkdownView && candidate.view.file === file &&
           candidate.view.containerEl.ownerDocument === leaf.view.containerEl.ownerDocument,
@@ -767,38 +784,145 @@ export default class TrackChangesCriticMarkupPlugin extends Plugin {
     await this.applyEditsToFile(view.file, edits, { editor });
   }
 
+  // ---- approval and the otc keys (otc format 2; review panel v2, section 3) ----
+
   /**
-   * The human's approval of a note as a whole: write the anchor into its
-   * frontmatter through Obsidian's own frontmatter API (status: accepted,
-   * approved_by/at/via, approved_hash of the base text, approved_sha and
-   * approved_whole_sha "pending" until a commit holds the text) and drop the
-   * review flag. Refused while suggestions or comments are open: the human
-   * decides those first. Design: the agent tool's
-   * dev-docs/design/approval-anchor-and-drift.md.
+   * One read-modify-write of a note: save the open editor first (so the
+   * vault holds what the user sees), then run `change` inside one
+   * `vault.process`. `change` returns the new text, or a string refusal
+   * wrapped as `{ refuse }` to leave the note as it is. Every panel write of
+   * frontmatter goes through here, so nothing typed between a count and its
+   * write is approved unseen.
    */
-  async approveDocument(file: TFile): Promise<void> {
-    const source = await this.currentSourceOf(file);
-    if (this.refuseIfIgnored(source)) return;
-    const open = openReviewCounts(source);
-    if (open.suggestions + open.comments > 0) {
-      const parts: string[] = [];
-      if (open.suggestions > 0) parts.push(`${open.suggestions} suggestion${open.suggestions === 1 ? "" : "s"}`);
-      if (open.comments > 0) parts.push(`${open.comments} unresolved comment${open.comments === 1 ? "" : "s"}`);
-      new Notice(`${parts.join(" and ")} still open; decide them (resolved comments are fine) before approving the whole note.`);
-      return;
+  private async processNote(
+    file: TFile,
+    change: (text: string) => string | { refuse: string },
+  ): Promise<{ ok: true; before: string; after: string } | { ok: false; reason: string }> {
+    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+      if (leaf.view instanceof MarkdownView && leaf.view.file === file) await leaf.view.save();
     }
-    const anchor = await buildAnchor(source, this.settings.localAuthorName.trim(), "track-changes panel");
-    await this.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
-      fm.status = anchor.status;
-      fm.approved_by = anchor.approved_by;
-      fm.approved_at = anchor.approved_at;
-      fm.approved_via = anchor.approved_via;
-      fm.approved_sha = anchor.approved_sha;
-      fm.approved_hash = anchor.approved_hash;
-      fm.approved_whole_sha = anchor.approved_whole_sha;
-      delete fm.review;
+    let refusal: string | null = null;
+    let before = "";
+    const after = await this.app.vault.process(file, (text) => {
+      before = text;
+      const r = change(text);
+      if (typeof r === "string") return r;
+      refusal = r.refuse;
+      return text;
     });
-    new Notice(`Approved ${file.basename} (${anchor.approved_hash}). The commit is recorded when the note is committed.`);
+    if (refusal !== null) return { ok: false, reason: refusal };
+    if (after !== before) this.refreshReviewViews(file, after);
+    return { ok: true, before, after };
+  }
+
+  /**
+   * Approve (and Approve again): in one write, recount open work and refuse
+   * if any, hash the base text, write otc_approved_by/at/via/hash and
+   * otc_mode: tracked, remove `review` (and version 1's keys). No
+   * otc_approved_sha: the plugin cannot know the commit, and format 2 omits
+   * it then. Refused on an ignored note.
+   */
+  async approveDocument(file: TFile): Promise<boolean> {
+    if (this.refuseIfIgnored(await this.currentSourceOf(file))) return false;
+    const by = this.settings.localAuthorName.trim();
+    const r = await this.processNote(file, (text) => {
+      const refusal = ignoreRefusal(text);
+      if (refusal !== null) return { refuse: refusal };
+      const a = approveText(text, { by, via: "track-changes panel" });
+      return a.ok ? a.text : { refuse: `Not yet: ${a.reason}` };
+    });
+    if (!r.ok) {
+      new Notice(r.reason);
+      return false;
+    }
+    const line = describeApproval(approvalStateSync(r.after));
+    new Notice(`Approved ${file.basename}. Agents now track changes when editing it.`);
+    this.announceInPanels(line ?? "Approved.");
+    return true;
+  }
+
+  /** Withdraw approval: remove the approval keys in one write; otc_mode stays; an Undo notice for a few seconds. */
+  async withdrawApproval(file: TFile): Promise<boolean> {
+    let removed: string[] = [];
+    const r = await this.processNote(file, (text) => {
+      const w = withdrawText(text);
+      if (w.removed.length === 0) return { refuse: "This note carries no approval to withdraw." };
+      removed = w.removed;
+      return w.text;
+    });
+    if (!r.ok) {
+      new Notice(r.reason);
+      return false;
+    }
+    const frag = document.createDocumentFragment();
+    frag.appendText(`Approval withdrawn from ${file.basename}. `);
+    const undo = frag.createEl("button", { text: "Undo", cls: "tc-notice-undo" });
+    undo.setAttr("aria-label", "Put the approval back as it was (who, when, fingerprint). If the text changed since, the note shows as changed since approval.");
+    const notice = new Notice(frag, 8000);
+    undo.addEventListener("click", () => {
+      notice.hide();
+      void this.processNote(file, (text) => restoreLines(text, removed)).then((u) => {
+        if (u.ok) this.announceInPanels("Approval restored.");
+      });
+    });
+    return true;
+  }
+
+  /** The switch: write `otc_mode: tracked` or remove it; never touches `ignore` or a value this plugin does not know. */
+  async setTrackedMode(file: TFile, on: boolean): Promise<void> {
+    const r = await this.processNote(file, (text) => {
+      const patch = modePatch(splitFrontmatter(text).fm, on);
+      if (patch === null) return { refuse: "This note's otc_mode is not one the switch changes (ignore, or a value this plugin does not know); edit it in Properties." };
+      return patchFrontmatter(text, patch);
+    });
+    if (!r.ok) new Notice(r.reason);
+    else this.announceInPanels(on ? "Agents track changes when editing: on." : "Agents track changes when editing: off.");
+  }
+
+  /** The Show switches: write `otc_show` only when the note's choice differs from the vault default; remove it when it matches. */
+  async setShows(file: TFile, shows: Shows): Promise<void> {
+    const vaultDefault = { resolved: this.settings.panelShowResolved, highlights: this.settings.panelShowHighlights };
+    await this.processNote(file, (text) => patchFrontmatter(text, showPatch(shows, vaultDefault)));
+  }
+
+  /** Accept and keep approved: accept plus re-stamp (otc_approved_via: accept-keep) in one write. */
+  async acceptKeepApproved(file: TFile, edits: SourceEdit[]): Promise<boolean> {
+    if (this.refuseIfIgnored(await this.currentSourceOf(file))) return false;
+    const by = this.settings.localAuthorName.trim();
+    const r = await this.processNote(file, (text) => {
+      const refusal = ignoreRefusal(text);
+      if (refusal !== null) return { refuse: refusal };
+      const a = acceptKeepText(text, edits, { by });
+      return a.ok ? a.text : { refuse: a.reason };
+    });
+    if (!r.ok) {
+      new Notice(r.reason);
+      return false;
+    }
+    this.announceInPanels("Accepted; the note stays approved.");
+    return true;
+  }
+
+  /**
+   * The note's text as it was approved, for "See what changed", or null when
+   * this device does not have it. The ONE place the source is decided; it
+   * waits on John's card (spec: approved-text-source: a snapshot in the
+   * plugin folder, git, or both), so for now there is none.
+   */
+  async approvedTextFor(_file: TFile): Promise<string | null> {
+    return null;
+  }
+
+  /** Open "See what changed" in a split beside the note. */
+  private async openApprovalDiff(file: TFile): Promise<void> {
+    const leaf = this.app.workspace.getLeaf("split", "vertical");
+    await leaf.setViewState({ type: APPROVAL_DIFF_VIEW_TYPE, state: { path: file.path }, active: true });
+  }
+
+  private announceInPanels(text: string): void {
+    this.app.workspace.getLeavesOfType(REVIEW_VIEW_TYPE).forEach((leaf) => {
+      if (leaf.view instanceof ReviewPanelView) leaf.view.announce(text);
+    });
   }
 
   /** The note's current text: the live editor when open, else the vault. */

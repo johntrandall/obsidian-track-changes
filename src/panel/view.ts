@@ -13,8 +13,10 @@
 
 import {
   ItemView,
+  Menu,
   Modal,
   Notice,
+  ToggleComponent,
   WorkspaceLeaf,
   TFile,
   debounce,
@@ -58,8 +60,9 @@ import {
   resolveThread,
   threadStatus,
 } from "../resolution";
-import { IGNORED_PANEL_TEXT, countReviewItems, readReviewFrontmatter, type ReviewCounts } from "../pending";
-import { approvalState, describeApproval, readApprovalFrontmatter } from "../approval";
+import { countReviewItems, ignoredPanelText, readReviewFrontmatter, type ReviewCounts } from "../pending";
+import { approvalBox, approvalStateSync, blockReason, type ApprovalBox, type ApprovalState } from "../approval";
+import { noteModeOf, readShow, splitFrontmatter, type Shows } from "../otc-format";
 
 export const REVIEW_VIEW_TYPE = "tc-review-panel";
 
@@ -109,8 +112,24 @@ export interface PanelHost {
    * live so settings changes apply at once.
    */
   replyDateStyle(): ReplyDateStyle;
-  /** Record the human's approval of the whole note (frontmatter anchor); refuses while marks are open. */
-  approveDocument(file: TFile): Promise<void>;
+  /**
+   * Record the human's approval of the whole note (otc format 2 anchor and
+   * `otc_mode: tracked`, one write); refuses while work is open. Resolves
+   * true when the note was approved.
+   */
+  approveDocument(file: TFile): Promise<boolean>;
+  /** Remove the approval keys (one write), with an Undo notice; `otc_mode` stays. */
+  withdrawApproval(file: TFile): Promise<boolean>;
+  /** The switch "Agents track changes when editing": write or remove `otc_mode: tracked`. */
+  setTrackedMode(file: TFile, on: boolean): Promise<void>;
+  /** The vault default for the Show switches (plugin settings). */
+  vaultShows(): Shows;
+  /** Save the note's own Show choice (`otc_show`, only when it differs from the vault default). */
+  setShows(file: TFile, shows: Shows): Promise<void>;
+  /** Accept a suggestion and re-stamp the approval in one write (approved, unchanged notes only). */
+  acceptKeepApproved(file: TFile, edits: SourceEdit[]): Promise<boolean>;
+  /** Open the read-only diff of the base text against the approved base text. */
+  seeWhatChanged(file: TFile): void;
 }
 
 export class ReviewPanelView extends ItemView {
@@ -121,9 +140,16 @@ export class ReviewPanelView extends ItemView {
   private replyDrafts = new Map<number, string>(); // thread.from -> draft text
   private commentDrafts = new Map<number, string>(); // change.from -> open comment box draft
   private collapsedCards = new Set<number>(); // card-offset values that are collapsed
-  // Resolved threads live in a section of their own below the cards, folded
-  // away by default: out of the queue, still in the note.
-  private showResolved = false;
+  // Announces state changes (after Approve, Withdraw) to assistive tech. Lives
+  // outside contentEl so re-renders do not recreate it (a fresh live region is
+  // often not read).
+  private liveEl: HTMLElement | null = null;
+  // After a panel Accept/Reject: focus the card now at this position.
+  private focusCardIndex: number | null = null;
+  // After a panel Approve: focus Withdraw once the box re-renders.
+  private focusWithdraw = false;
+  // A metadata or settings change asks for a rebuild even with the text unchanged.
+  private forceNext = false;
   // Bumped on every refresh() entry. Lets an in-flight refresh detect that a
   // newer one started while it was awaiting the file read, and bail before
   // touching the DOM — otherwise overlapping refreshes append duplicate cards.
@@ -146,6 +172,19 @@ export class ReviewPanelView extends ItemView {
 
   async onOpen(): Promise<void> {
     this.contentEl.addClass("tc-panel");
+    this.liveEl = this.containerEl.createDiv({
+      cls: "tc-sr-only",
+      attr: { role: "status", "aria-live": "polite" },
+    });
+    // Properties edits and other frontmatter writes: the approval box follows.
+    this.registerEvent(
+      this.app.metadataCache.on("changed", (file) => {
+        if (file === this.currentFile) {
+          this.forceNext = true;
+          this.rerender();
+        }
+      }),
+    );
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", (leaf) => {
         if (leaf?.view.containerEl.ownerDocument === this.containerEl.ownerDocument) {
@@ -230,8 +269,19 @@ export class ReviewPanelView extends ItemView {
     void this.refresh(undefined, true);
   }
 
+  /** Say `text` through the panel's live region. */
+  announce(text: string): void {
+    if (!this.liveEl) return;
+    this.liveEl.setText("");
+    window.setTimeout(() => this.liveEl?.setText(text), 50);
+  }
+
   private async refresh(preloadedSource?: string, force = false): Promise<void> {
     const seq = ++this.refreshSeq;
+    if (this.forceNext) {
+      force = true;
+      this.forceNext = false;
+    }
     const file = this.currentFile;
 
     if (!file) {
@@ -283,14 +333,16 @@ export class ReviewPanelView extends ItemView {
 
     this.contentEl.empty();
 
-    // A note whose frontmatter says `track_changes: ignore`: its marks are
-    // data, not review items. One line, no cards, counts or header buttons.
-    if (readReviewFrontmatter(source).ignore) {
+    // A note whose frontmatter says `otc_mode: ignore` (version 1:
+    // `track_changes: ignore`): its marks are data, not review items. One
+    // static line, which also stands in for the tracked-mode switch: the
+    // panel never overwrites `ignore`. No cards, counts or buttons.
+    const fmRead = readReviewFrontmatter(source);
+    if (fmRead.ignore) {
       const header = this.contentEl.createDiv({ cls: "tc-header" });
-      header.createDiv({ cls: "tc-header-title tc-scope tc-scope-note", text: file.basename });
       const line = header.createDiv({ cls: "tc-ignored" });
       // Backticked spans render as code, the rest as plain text.
-      IGNORED_PANEL_TEXT.split("`").forEach((part, i) => {
+      ignoredPanelText(fmRead.modeKey).split("`").forEach((part, i) => {
         if (i % 2 === 1) line.createEl("code", { text: part });
         else if (part) line.appendText(part);
       });
@@ -299,28 +351,31 @@ export class ReviewPanelView extends ItemView {
 
     const anchored = anchorNodeIndexes(parsed);
     const onChange = changeThreads(parsed);
-    this.renderHeader(file, parsed, countReviewItems(parsed));
-
-    // `aitext` marks render no card (visual-only), so a file with only those
-    // would otherwise leave an empty card list — show the empty state instead.
-    if (parsed.nodes.every((n) => n.kind === "aitext")) {
-      this.contentEl.createEl("p", {
-        cls: "tc-empty",
-        text: "No comments or suggestions in this file.",
-      });
-      return;
+    const counts = countReviewItems(parsed);
+    const { fm } = splitFrontmatter(source);
+    const shows = readShow(fm) ?? this.host.vaultShows();
+    let st: ApprovalState | null = null;
+    try {
+      st = approvalStateSync(source);
+    } catch {
+      // Unreadable: show no approval state rather than a wrong one, and write nothing.
     }
+    const box = st ? approvalBox(st) : null;
+
+    this.renderApprovalBox(file, source, fm, st, box);
+    this.renderCountsAndBulk(file, parsed, counts);
+    const highlightCards = counts.highlights + counts.resolvedHighlights;
+    this.renderShowSwitches(file, shows, counts.resolvedThreads, highlightCards);
 
     const list = this.contentEl.createDiv({ cls: "tc-card-list" });
 
     // Emit cards in document order. One card per thread (rooted at root
     // index); one card per non-comment node. A thread anchored on a change
     // renders inside that change's card; the numbering still counts it so it
-    // matches the inline chips.
-    // Resolved threads keep their number (it matches the inline chip) but
-    // render in the folded section after the active cards.
+    // matches the inline chips. Resolved threads keep their number but render
+    // under their own heading after the open cards, when shown; highlights,
+    // open and resolved, stay in place when shown.
     const seenThreads = new Set<number>();
-    // Resolved threads and highlights render in the folded section, in document order.
     const resolvedCards: Array<(parent: HTMLElement) => void> = [];
     let threadNumber = 0;
     for (let i = 0; i < parsed.nodes.length; i++) {
@@ -338,110 +393,204 @@ export class ReviewPanelView extends ItemView {
       } else if (isChangeNode(n)) {
         const tIdx = onChange.get(i);
         if (tIdx === undefined) {
-          this.renderSuggestionCard(list, file, source, parsed, n, null, 0);
+          this.renderSuggestionCard(list, file, source, parsed, n, null, 0, box);
         } else {
           seenThreads.add(tIdx);
           threadNumber++;
-          this.renderSuggestionCard(list, file, source, parsed, n, parsed.threads[tIdx], threadNumber);
+          this.renderSuggestionCard(list, file, source, parsed, n, parsed.threads[tIdx], threadNumber, box);
         }
       } else if (n.kind === "highlight") {
         // An anchored highlight is rendered by its thread's card.
-        if (anchored.has(i)) continue;
-        if (isResolvedHighlight(parsed, i)) {
-          resolvedCards.push((parent) => this.renderHighlightCard(parent, file, source, n, true));
-        } else this.renderHighlightCard(list, file, source, n, false);
+        if (anchored.has(i) || !shows.highlights) continue;
+        this.renderHighlightCard(list, file, source, n, isResolvedHighlight(parsed, i));
       }
     }
 
-    if (resolvedCards.length > 0) {
-      this.renderResolvedSection(list, file, source, parsed, resolvedCards);
+    if (shows.resolved && resolvedCards.length > 0) {
+      list.createDiv({ cls: "tc-resolved-heading", text: "Resolved comments" });
+      for (const render of resolvedCards) render(list);
+    }
+
+    this.restoreFocus();
+  }
+
+  /** After a panel Accept/Reject or Approve, put focus where the user expects it. */
+  private restoreFocus(): void {
+    if (this.focusWithdraw) {
+      this.focusWithdraw = false;
+      this.contentEl.querySelector<HTMLElement>(".tc-withdraw")?.focus();
+    }
+    if (this.focusCardIndex !== null) {
+      const cards = Array.from(this.contentEl.querySelectorAll<HTMLElement>(".tc-card-list > .tc-card"));
+      const idx = Math.min(this.focusCardIndex, cards.length - 1);
+      this.focusCardIndex = null;
+      if (idx >= 0) cards[idx].focus({ preventScroll: false });
     }
   }
 
-  /** "Resolved (n)" fold at the end of the list; open state persists across refreshes. */
-  private renderResolvedSection(
-    list: HTMLElement,
+  /** Focus the card after this one once the panel re-renders (Accept/Reject from the panel). */
+  private focusNextCardAfter(card: HTMLElement): void {
+    const cards = Array.from(this.contentEl.querySelectorAll<HTMLElement>(".tc-card-list > .tc-card"));
+    const i = cards.indexOf(card);
+    // The decided card leaves the list, so the next one takes its position.
+    this.focusCardIndex = i >= 0 ? i : null;
+  }
+
+  /** Scroll to, flash and focus the first card that blocks Approve (an open suggestion or comment). */
+  private jumpToFirstBlocker(): void {
+    const card = this.contentEl.querySelector<HTMLElement>(
+      ".tc-card-list > .tc-card-suggestion, .tc-card-list > .tc-card-thread:not(.tc-card-resolved)",
+    );
+    if (!card) return;
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.addClass("tc-card-flash");
+    card.focus({ preventScroll: true });
+    this.registerInterval(window.setTimeout(() => card.removeClass("tc-card-flash"), 1200));
+  }
+
+  /**
+   * The approval box (review panel v2, section 2.1): a 3 px bar for the state,
+   * the status line, one button row with fixed positions (Approve or Approve
+   * again and See what changed on the left, Withdraw approval on the right),
+   * the reason Approve is greyed, and the switch "Agents track changes when
+   * editing".
+   */
+  private renderApprovalBox(
     file: TFile,
     source: string,
-    parsed: ParseResult,
-    cards: Array<(parent: HTMLElement) => void>,
+    fm: ReturnType<typeof splitFrontmatter>["fm"],
+    st: ApprovalState | null,
+    box: ApprovalBox | null,
   ): void {
-    const section = list.createDiv({ cls: "tc-resolved-section" });
-    if (!this.showResolved) section.addClass("tc-resolved-section-folded");
-    const header = section.createDiv({ cls: "tc-resolved-header" });
-    const toggle = header.createEl("button", {
-      cls: "clickable-icon tc-icon-btn tc-resolved-toggle",
-      attr: { "aria-label": "Show or hide the resolved comments and highlights kept in this note" },
-    });
-    setIcon(toggle, this.showResolved ? "chevron-down" : "chevron-right");
-    header.createSpan({
-      cls: "tc-resolved-title",
-      text: `Resolved (${cards.length})`,
-    });
-    header.addEventListener("click", () => {
-      this.showResolved = !this.showResolved;
-      section.toggleClass("tc-resolved-section-folded", !this.showResolved);
-      setIcon(toggle, this.showResolved ? "chevron-down" : "chevron-right");
-    });
-    const body = section.createDiv({ cls: "tc-resolved-body" });
-    for (const render of cards) render(body);
-  }
-
-  private renderHeader(file: TFile, parsed: ParseResult, c: ReviewCounts): void {
-    const header = this.contentEl.createDiv({ cls: "tc-header" });
-    // The file name is the scope label: this panel is about one note, and
-    // the vault-wide overview carries its own "Whole vault" label.
-    header.createDiv({ cls: "tc-header-title tc-scope tc-scope-note", text: file.basename });
-    // The same counts as the overview row (pending.ts countReviewItems).
-    const counts = { threads: c.comments, suggestions: c.suggestions, highlights: c.highlights };
-    const resolved = c.resolvedThreads + c.resolvedHighlights;
-    const parts: string[] = [];
-    parts.push(`${counts.threads} ${counts.threads === 1 ? "comment" : "comments"}`);
-    parts.push(`${counts.suggestions} ${counts.suggestions === 1 ? "suggestion" : "suggestions"}`);
-    if (counts.highlights > 0) {
-      parts.push(`${counts.highlights} ${counts.highlights === 1 ? "highlight" : "highlights"}`);
+    const el = this.contentEl.createDiv({ cls: `tc-approval-box tc-tone-${box?.tone ?? "none"}` });
+    const status = el.createDiv({ cls: "tc-approval-status" });
+    setIcon(status.createSpan({ cls: "tc-approval-icon" }), box?.icon ?? "circle-help");
+    const words = status.createDiv({ cls: "tc-approval-words" });
+    words.createDiv({ cls: "tc-approval-title", text: box?.title ?? "Approval state unknown" });
+    if (box?.sub) words.createDiv({ cls: "tc-approval-sub", text: box.sub });
+    if (!st || !box) {
+      words.createDiv({ cls: "tc-approval-sub", text: "The front matter could not be read; nothing is written until it can." });
+      return;
     }
-    if (resolved > 0) parts.push(`${resolved} resolved`);
-    header.createDiv({ cls: "tc-header-counts", text: parts.join(" · ") });
 
-    // The approval indicator (watchbill's request, 2026-10-23): when the note
-    // carries an approval anchor, say when and by whom, and whether the text
-    // has changed since. Computed from the text (the base hash, as Approve
-    // writes it); reads only. Filled asynchronously; a re-render replaces it.
-    if (readApprovalFrontmatter(this.currentSource).approvedHash) {
-      const indicator = header.createDiv({ cls: "tc-approval" });
-      const source = this.currentSource;
-      void approvalState(source).then((st) => {
-        const text = describeApproval(st);
-        if (!indicator.isConnected || text === null) return;
-        indicator.setText(text);
-        indicator.addClass(`tc-approval-${st.state}`);
-      }).catch(() => {
-        // No hashing available (crypto.subtle): show nothing rather than a wrong state.
+    const row = el.createDiv({ cls: "tc-approval-buttons" });
+    const left = row.createDiv({ cls: "tc-approval-left" });
+    const reason = blockReason(st.open);
+    if (box.primary) {
+      const again = box.primary === "approve-again";
+      const btn = left.createEl("button", { cls: "mod-cta tc-btn-approve", text: again ? "Approve again" : "Approve" });
+      const what = again
+        ? "Approve the note as it is now, replacing the earlier approval: records who, when and a fingerprint of the text in the front matter."
+        : "Approve the note as it is now: records who, when and a fingerprint of the text in the front matter, and turns on Agents track changes when editing.";
+      if (reason) {
+        btn.addClass("tc-approve-blocked");
+        btn.setAttr("aria-disabled", "true");
+        btn.setAttr("aria-label", `${what} Not yet: ${reason}`);
+        btn.setAttr("aria-describedby", "tc-approve-reason");
+      } else {
+        btn.setAttr("aria-label", `${what} Changes no text in the body.`);
+      }
+      btn.addEventListener("click", () => {
+        if (reason) {
+          new Notice(`Not yet: ${reason}`);
+          this.jumpToFirstBlocker();
+          return;
+        }
+        void this.host.approveDocument(file).then((ok) => {
+          if (!ok) return;
+          this.focusWithdraw = true;
+          this.forceNext = true;
+          this.rerender();
+        });
+      });
+      if (box.seeWhatChanged) {
+        const diff = left.createEl("button", { cls: "tc-btn-see-changes", text: "See what changed" });
+        diff.setAttr("aria-label", "Open a read-only view of the note's text now against the text you approved, line by line and word by word. Changes nothing.");
+        diff.addEventListener("click", () => this.host.seeWhatChanged(file));
+      }
+    }
+    if (box.withdraw) {
+      const w = row.createEl("button", { cls: "tc-withdraw", text: "Withdraw approval" });
+      w.setAttr("aria-label", "Remove your approval from the note's front matter (who, when, fingerprint). Agents track changes when editing stays as it is. An Undo button shows for a few seconds.");
+      w.addEventListener("click", () => {
+        void this.host.withdrawApproval(file).then((ok) => {
+          if (ok) this.announce("Approval withdrawn. The note is not approved.");
+        });
+      });
+    }
+    if (row.querySelector("button") === null) row.remove();
+
+    if (reason && box.primary) {
+      const r = el.createDiv({ cls: "tc-approve-reason", text: reason, attr: { id: "tc-approve-reason", role: "button", tabindex: "0" } });
+      r.setAttr("aria-label", `${reason} Go to the first one.`);
+      r.addEventListener("click", () => this.jumpToFirstBlocker());
+      r.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          this.jumpToFirstBlocker();
+        }
       });
     }
 
-    // A note flagged for whole review (frontmatter review: whole) offers
-    // Approve here too, beside the counts.
-    if (readReviewFrontmatter(this.currentSource).review === "whole") {
-      const row = header.createDiv({ cls: "tc-header-actions tc-header-review" });
-      row.createSpan({ cls: "tc-status-badge tc-status-whole", text: "Needs whole review" });
-      const approve = row.createEl("button", { cls: "tc-btn-small tc-btn-approve", text: "Approve this version" });
-      approve.setAttr("aria-label", "Record your approval of the note as it is now in its frontmatter (who, when, a hash of the text) and clear its review flag. Refused while suggestions or unresolved comments are open. Changes no text in the body.");
-      approve.addEventListener("click", () => void this.host.approveDocument(file));
-    }
+    this.renderModeSwitch(el, file, fm);
+    void source;
+  }
 
-    // Bulk actions on every suggestion in the note. Comments and highlights
-    // stay; a thread anchored on a suggestion goes with it, as per card.
-    if (counts.suggestions > 0) {
-      const actions = header.createDiv({ cls: "tc-header-actions" });
-      const noun = counts.suggestions === 1 ? "suggestion" : "suggestions";
+  /** "Agents track changes when editing": a ToggleComponent, or a read-only line for a value this plugin does not know. */
+  private renderModeSwitch(parent: HTMLElement, file: TFile, fm: ReturnType<typeof splitFrontmatter>["fm"]): void {
+    const mode = noteModeOf(fm);
+    const row = parent.createDiv({ cls: "tc-switch-row tc-mode-row" });
+    const label = row.createDiv({ cls: "tc-switch-label" });
+    const on = mode.known === "tracked";
+    setIcon(label.createSpan({ cls: "tc-switch-icon" }), on ? "lock" : "lock-open");
+    label.createSpan({ text: "Agents track changes when editing" });
+    if (mode.unknown) {
+      row.addClass("tc-mode-unknown");
+      parent.createDiv({
+        cls: "tc-mode-note",
+        text: `The front matter says ${mode.key}: ${mode.raw}, a value this plugin does not know, so the switch is read-only and the value stays as it is. Set it to tracked, or remove it, in Properties.`,
+      });
+      return;
+    }
+    const tip = on
+      ? "On: agents may not edit this note's text directly; every change must come to you as a suggestion. Turning it off removes otc_mode from the front matter."
+      : "Off: agents may edit this note's text directly. Turning it on writes otc_mode: tracked to the front matter, so every agent change comes to you as a suggestion. Approve turns it on too.";
+    row.setAttr("aria-label", tip);
+    const toggle = new ToggleComponent(row);
+    toggle.setValue(on);
+    toggle.toggleEl.setAttr("aria-label", tip);
+    toggle.onChange((value) => {
+      void this.host.setTrackedMode(file, value);
+    });
+    // The whole row is the tap target.
+    row.addEventListener("click", (e) => {
+      if (toggle.toggleEl.contains(e.target as Node)) return;
+      toggle.setValue(!toggle.getValue());
+    });
+  }
+
+  /** The counts line (open work only) and the bulk row with its "⋯" menu. */
+  private renderCountsAndBulk(file: TFile, parsed: ParseResult, c: ReviewCounts): void {
+    const parts: string[] = [];
+    if (c.comments > 0) parts.push(`${c.comments} ${c.comments === 1 ? "comment" : "comments"}`);
+    if (c.suggestions > 0) parts.push(`${c.suggestions} ${c.suggestions === 1 ? "suggestion" : "suggestions"}`);
+    if (c.highlights > 0) parts.push(`${c.highlights} ${c.highlights === 1 ? "highlight" : "highlights"} (not blocking)`);
+    this.contentEl.createDiv({
+      cls: "tc-header-counts",
+      text: parts.length > 0 ? `Open: ${parts.join(" · ")}` : "Nothing open in this note.",
+    });
+
+    const hasThreads = parsed.threads.length > 0;
+    if (c.suggestions === 0 && !hasThreads) return;
+    const actions = this.contentEl.createDiv({ cls: "tc-header-actions" });
+    if (c.suggestions > 0) {
+      const noun = c.suggestions === 1 ? "suggestion" : "suggestions";
       const bulk = (action: "accept" | "reject"): void => {
         void (async () => {
           const label = action === "accept" ? "Accept" : "Reject";
           const confirmed = await this.confirmDestructiveAction(
             `${label} all ${noun}`,
-            `${label} all ${counts.suggestions} ${noun} in this note. Threads attached to them stay as resolved records; comments and highlights are not removed.`,
+            `${label} all ${c.suggestions} ${noun} in this note. Threads attached to them stay as resolved records; comments and highlights are not removed.`,
             `${label} all`,
             true,
           );
@@ -459,27 +608,68 @@ export class ReviewPanelView extends ItemView {
       rejectAll.setAttr("aria-label", "Keep the original text for every suggestion in the note at once, after confirming the count. Comments and highlights stay.");
       rejectAll.addEventListener("click", () => bulk("reject"));
     }
-    if (parsed.threads.length > 0) {
-      const actions =
-        header.querySelector<HTMLElement>(".tc-header-actions") ??
-        header.createDiv({ cls: "tc-header-actions" });
-      const n = parsed.threads.length;
-      const noun = n === 1 ? "comment thread" : "comment threads";
-      const btn = actions.createEl("button", { cls: "tc-btn-small tc-btn-remove-comments", text: "Remove comments" });
-      btn.setAttr("aria-label", "Delete every comment thread in the note, resolved ones included, and unhighlight the text they point at, after confirming. Suggestions stay. For a clean copy without touching the note, use the command Copy clean markdown.");
-      btn.addEventListener("click", () => {
-        void (async () => {
-          const confirmed = await this.confirmDestructiveAction(
-            "Remove all comments",
-            `Delete all ${n} ${noun} in this note, resolved ones included, and unhighlight the text they point at. Suggestions stay. For a clean copy without touching the note, use the command "Copy clean markdown".`,
-            "Remove comments",
-            true,
-          );
-          if (!confirmed) return;
-          await this.host.applyEdits(file, removeAllComments(this.currentSource, parsed));
-        })();
+    if (hasThreads) {
+      const more = actions.createEl("button", { cls: "clickable-icon tc-icon-btn tc-bulk-more" });
+      setIcon(more, "more-horizontal");
+      more.setAttr("aria-label", "More actions on the whole note: Remove comments.");
+      more.addEventListener("click", (e) => {
+        const n = parsed.threads.length;
+        const noun = n === 1 ? "comment thread" : "comment threads";
+        const menu = new Menu();
+        menu.addItem((item) => {
+          item.setTitle("Remove comments").setIcon("trash-2").setWarning(true).onClick(() => {
+            void (async () => {
+              const confirmed = await this.confirmDestructiveAction(
+                "Remove all comments",
+                `Delete all ${n} ${noun} in this note, resolved ones included, and unhighlight the text they point at. Suggestions stay. For a clean copy without touching the note, use the command "Copy clean markdown".`,
+                "Remove comments",
+                true,
+              );
+              if (!confirmed) return;
+              await this.host.applyEdits(file, removeAllComments(this.currentSource, parsed));
+            })();
+          });
+        });
+        menu.showAtMouseEvent(e);
       });
     }
+  }
+
+  /** "Show in this panel": the two Show switches with eyes and counts, always shown, and the hidden line under them. */
+  private renderShowSwitches(file: TFile, shows: Shows, resolvedCount: number, highlightCount: number): void {
+    const box = this.contentEl.createDiv({ cls: "tc-show-box" });
+    box.createDiv({ cls: "tc-show-heading", text: "Show in this panel" });
+    const row = (kind: keyof Shows, label: string, tip: string): void => {
+      const r = box.createDiv({ cls: "tc-switch-row tc-show-row" });
+      const on = shows[kind];
+      r.toggleClass("is-on", on);
+      const l = r.createDiv({ cls: "tc-switch-label" });
+      setIcon(l.createSpan({ cls: "tc-switch-icon" }), on ? "eye" : "eye-off");
+      l.createSpan({ text: label });
+      r.setAttr("aria-label", tip);
+      const t = new ToggleComponent(r);
+      t.setValue(on);
+      t.toggleEl.setAttr("aria-label", tip);
+      t.onChange((value) => void this.host.setShows(file, { ...shows, [kind]: value }));
+      r.addEventListener("click", (e) => {
+        if (t.toggleEl.contains(e.target as Node)) return;
+        t.setValue(!t.getValue());
+      });
+    };
+    const where = "Saved in this note (otc_show) when it differs from the vault default in the plugin settings. Changes only what the panel lists, never the marks.";
+    row("resolved", `Resolved comments (${resolvedCount})`, `Show or hide the resolved comment threads kept in this note, under their own heading after the open cards. ${where}`);
+    row("highlights", `Highlights (${highlightCount})`, `Show or hide the highlight cards, open and resolved, in place. ${where}`);
+
+    const hidden: string[] = [];
+    if (!shows.resolved && resolvedCount > 0) hidden.push(`${resolvedCount} resolved`);
+    if (!shows.highlights && highlightCount > 0) hidden.push(`${highlightCount} ${highlightCount === 1 ? "highlight" : "highlights"}`);
+    if (hidden.length === 0) return;
+    const line = box.createDiv({ cls: "tc-hidden-line" });
+    setIcon(line.createSpan({ cls: "tc-switch-icon" }), "eye-off");
+    line.createSpan({ text: `Hidden: ${hidden.join(" · ")}` });
+    const show = line.createEl("button", { cls: "tc-btn-small tc-hidden-show", text: "Show" });
+    show.setAttr("aria-label", "Turn both Show switches on for this note: list the resolved comments and the highlights.");
+    show.addEventListener("click", () => void this.host.setShows(file, { resolved: true, highlights: true }));
   }
 
   private renderThreadCard(
@@ -493,7 +683,7 @@ export class ReviewPanelView extends ItemView {
     const anchor =
       thread.anchorIndex !== null ? (parsed.nodes[thread.anchorIndex] as HighlightNode) : null;
     const resolved = isResolved(parsed, thread);
-    const card = list.createDiv({ cls: "tc-card tc-card-thread" });
+    const card = list.createDiv({ cls: "tc-card tc-card-thread", attr: { tabindex: "-1" } });
     if (resolved) card.addClass("tc-card-resolved");
     card.setAttr("data-tc-card-offset", String(thread.from));
     // Clicking the anchored span inline focuses this card, not a highlight card.
@@ -692,8 +882,9 @@ export class ReviewPanelView extends ItemView {
     n: ChangeNode,
     thread: Thread | null,
     threadNumber: number,
+    box: ApprovalBox | null,
   ): void {
-    const card = list.createDiv({ cls: "tc-card tc-card-suggestion" });
+    const card = list.createDiv({ cls: "tc-card tc-card-suggestion", attr: { tabindex: "-1" } });
     card.setAttr("data-tc-card-offset", String(n.from));
     // Clicking the thread's chip inline focuses this card.
     if (thread) card.setAttr("data-tc-card-anchor", String(thread.from));
@@ -706,11 +897,12 @@ export class ReviewPanelView extends ItemView {
     });
 
     const header = card.createDiv({ cls: "tc-card-header" });
-    this.renderLineRef(header, source, n.from, thread ? `#${threadNumber}` : undefined);
+    this.renderLineRef(header, source, n.from, "Suggestion", thread ? `#${threadNumber}` : undefined);
     const actions = header.createDiv({ cls: "tc-card-actions" });
     const resolve = async (action: "accept" | "reject"): Promise<void> => {
       // The anchored thread stays as the record, marked resolved; nothing is
-      // deleted, so nothing to confirm.
+      // deleted, so nothing to confirm. Focus moves to the next card.
+      this.focusNextCardAfter(card);
       await this.host.applyEdits(
         file,
         resolveChange(source, parsed, n, action, formatReplyDate(this.host.replyDateStyle())),
@@ -752,6 +944,21 @@ export class ReviewPanelView extends ItemView {
 
     this.renderMetaRow(card, card, n.metaAuthor, null, n.metaDate, "tc-card-meta");
     this.renderDiff(card, n);
+
+    // On an approved note whose text is unchanged since approval: accept and
+    // re-stamp the approval in one write (review panel v2, section 3). Plain
+    // Accept stays as it is and leaves the note changed since approval.
+    if (box?.acceptKeep) {
+      const keepRow = card.createDiv({ cls: "tc-accept-keep-row" });
+      const keep = keepRow.createEl("button", { cls: "tc-btn-small tc-btn-accept-keep", text: "Accept and keep approved" });
+      keep.setAttr("aria-label", "Accept this suggestion and keep the note approved: applies the change and re-stamps your approval with the new text's fingerprint (otc_approved_via: accept-keep), in one write. Plain Accept leaves the note changed since approval.");
+      keep.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.focusNextCardAfter(card);
+        const edits = resolveChange(source, parsed, n, "accept", formatReplyDate(this.host.replyDateStyle()));
+        void this.host.acceptKeepApproved(file, edits);
+      });
+    }
 
     if (thread) {
       this.renderStatusRow(card, parsed, thread);
@@ -805,7 +1012,7 @@ export class ReviewPanelView extends ItemView {
     n: HighlightNode,
     resolved: boolean,
   ): void {
-    const card = list.createDiv({ cls: "tc-card tc-card-highlight" });
+    const card = list.createDiv({ cls: "tc-card tc-card-highlight", attr: { tabindex: "-1" } });
     if (resolved) card.addClass("tc-card-resolved");
     card.setAttr("data-tc-card-offset", String(n.from));
     const isCollapsed = this.collapsedCards.has(n.from);
@@ -828,7 +1035,7 @@ export class ReviewPanelView extends ItemView {
     for (let i = 0; i < n.from && i < source.length; i++) {
       if (source.charCodeAt(i) === 10) line++;
     }
-    header.createDiv({ cls: "tc-line-ref", text: `Highlight · Line ${line}` });
+    header.createDiv({ cls: "tc-line-ref", text: `Highlight · line ${line}` });
     const actions = header.createDiv({ cls: "tc-card-actions" });
     if (resolved) {
       this.iconButton(actions, "rotate-ccw", "Reopen highlight", () => {
@@ -897,17 +1104,19 @@ export class ReviewPanelView extends ItemView {
     return btn;
   }
 
+  /** One label order on every card: TYPE · line N · #id. */
   private renderLineRef(
     parent: HTMLElement,
     source: string,
     offset: number,
-    prefix?: string,
+    type: string,
+    id?: string,
   ): void {
     let line = 1;
     for (let i = 0; i < offset && i < source.length; i++) {
       if (source.charCodeAt(i) === 10) line++;
     }
-    const text = prefix ? `${prefix} · Line ${line}` : `Line ${line}`;
+    const text = id ? `${type} · line ${line} · ${id}` : `${type} · line ${line}`;
     parent.createDiv({ cls: "tc-line-ref", text });
   }
 
@@ -927,7 +1136,7 @@ export class ReviewPanelView extends ItemView {
     for (let i = 0; i < thread.from && i < source.length; i++) {
       if (source.charCodeAt(i) === 10) line++;
     }
-    header.createDiv({ cls: "tc-line-ref", text: `#${threadNumber} · Line ${line}` });
+    header.createDiv({ cls: "tc-line-ref", text: `Comment · line ${line} · #${threadNumber}` });
 
     const replyCount = thread.replyIndexes.length;
     if (replyCount > 0) {
