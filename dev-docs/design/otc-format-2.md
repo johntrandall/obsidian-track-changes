@@ -48,7 +48,7 @@ For one transition period both plugins **read** version 1 and version 2 keys (ve
 
 ## 5. Paired releases
 
-When the format changes, the release goes in this order: the agent tool first (it reads both versions), then the Obsidian plugin (fork release, installed in the open vaults), then the migration, then the intake note to watchbill. Each release's notes name the other. Releases that do not change the format ship alone, as now.
+When the format changes, the release goes in this order: first watchbill reads the new keys (an intake note asks it, and the releases wait for its answer), then the agent tool (it reads both versions), then the Obsidian plugin (fork release, installed in the open vaults), then the migration, with watchbill told before it runs. (Revised 2026-12-11 by trackchg-architect-ho4: the earlier order, intake last, would have left watchbill reading a newly approved note as unapproved, because approve writes only `otc_` keys; watchbill intake `dev-docs/intake/2026-12-11-otc-format-2-read-otc-approved-keys-before-th.md`, claude-plugin-watchbill 2509fc147.) Each release's notes name the other. Releases that do not change the format ship alone, as now.
 
 ## 6. Cross-links
 
