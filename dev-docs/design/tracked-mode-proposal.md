@@ -1,11 +1,13 @@
 ---
 type: design
-status: proposed
+status: accepted
 proposed_by: obsidian-track-changes historian (session 8a6e4f5e-cd18-45bb-9f14-4fba643fefd0) via helper
 proposed_at: 2026-12-11
 ---
 
 # Tracked mode: agents must suggest, beside approval
+
+**Decided 2026-12-11, with two changes to what follows** (John, chat in trackchg-architect-ho3's tab; [[dev-docs/design/review-panel-v2|review panel v2, the decisions of record]]): (1) approving a note turns tracked mode on in the same write ("should automaticlaly come one when document approval toggle is on"), replacing the default-off checkbox of 7(b), and Withdraw approval leaves it on; (2) the key is `otc_mode: tracked` in otc format 2 ([[dev-docs/design/otc-format-2|otc format 2]]), not `track_changes:`, and a missing key means free (no `free` value is written). The switch is labelled "Agents track changes when editing". The seen-hash of 7(a) is not decided and is out of this release. The rest (enforcement in the agent tool, the PreToolUse hook, drift as the backstop) stands.
 
 ## Start here
 
