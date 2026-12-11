@@ -154,6 +154,22 @@ await test("approval states and the box: unapproved, requested, clean, delta-ope
   assert.equal(displayStamp("2026-12-11"), "11 Dec 2026");
 });
 
+// q-references: the agent tool's 14 shared vectors (tests/fixtures/approval/q-references.json, copied verbatim).
+const qref = JSON.parse(readFileSync(resolve(fixtureDir, "q-references.json"), "utf8"));
+await test(`q-references: all ${qref.vectors.length} vectors match the tool's base text and hashes`, async () => {
+  assert.equal(qref.vectors.length, 14);
+  for (const v of qref.vectors) {
+    assert.equal(baseText(v.input), v.base_text, `${v.name}: base_text`);
+    assert.equal(await textHash(baseText(v.input)), v.base_hash, `${v.name}: base_hash`);
+    assert.equal(baseText(v.input, true), v.proposed_text, `${v.name}: proposed_text`);
+    assert.equal(await textHash(baseText(v.input, true)), v.proposed_hash, `${v.name}: proposed_hash`);
+    if (v.without_references !== undefined) {
+      assert.equal(baseText(v.without_references), v.base_text, `${v.name}: hash-neutral`);
+      assert.equal(baseText(v.without_references, true), v.proposed_text, `${v.name}: hash-neutral (proposed)`);
+    }
+  }
+});
+
 if (failed > 0) {
   console.log(`approval.test.mjs: ${failed} failed`);
   process.exit(1);

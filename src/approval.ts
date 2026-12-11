@@ -73,6 +73,41 @@ function resolved(n: CriticNode, accept: boolean): string {
   }
 }
 
+const Q_LABEL = /\[\^q[0-9a-f]{6,10}\]/g;
+
+/**
+ * Drop q-references, as the agent tool's `strip_q_references` does
+ * (test/fixtures/approval/q-references.json pins both): a footnote label `q`
+ * plus 6 to 10 lowercase hex digits after a sentence, and its definition line
+ * (`[^q…]: …` at the start of the text or right after a line feed, with the
+ * rest of that line and its line feed). A label with a backtick immediately on
+ * both sides is an example in inline code and stays; ordinary footnotes stay.
+ * Only `\n` starts or ends a line (never `.` or a multiline `^`, which differ
+ * from Python on U+2028/U+2029), and no lookbehind (older WebKit lacks it):
+ * one left-to-right scan, as the tool's single regex pass.
+ */
+export function stripQReferences(s: string): string {
+  let out = "";
+  let i = 0;
+  Q_LABEL.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = Q_LABEL.exec(s)) !== null) {
+    const p = m.index;
+    const e = p + m[0].length;
+    out += s.slice(i, p);
+    if ((p === 0 || s[p - 1] === "\n") && s[e] === ":") {
+      // A definition line: the label, the rest of the line, and its line feed.
+      const nl = s.indexOf("\n", e);
+      i = nl === -1 ? s.length : nl + 1;
+      Q_LABEL.lastIndex = i;
+      continue;
+    }
+    if (p > 0 && s[p - 1] === "`" && s[e] === "`") out += m[0];
+    i = e;
+  }
+  return out + s.slice(i);
+}
+
 /**
  * The document as approved (every mark rejected) or, with `accept`, as
  * proposed (every mark accepted): no frontmatter, no status line, LF endings,
@@ -89,6 +124,7 @@ export function baseText(text: string, accept = false): string {
   }
   out += body.slice(i);
   out = out.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  out = stripQReferences(out); // history references leave before the hash (agent tool 0.4.0)
   out = out.replace(/\n[ \t]*\n(?:[ \t]*\n)+/g, "\n\n");
   const lines = out.split("\n").map((l) => l.replace(/\s+$/, ""));
   while (lines.length && lines[0] === "") lines.shift();
