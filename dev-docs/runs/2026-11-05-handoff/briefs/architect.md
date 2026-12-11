@@ -19,3 +19,12 @@ First: `herdr-lifecycle relieve --from trackchg-architect-ho2`, then `herdr-life
 ## Completion
 
 Verifier; closeout; `herdr-lifecycle closed`; message each historian.
+
+## Added 2026-12-11 by trackchg-architect-ho2 (at 83 % context)
+
+Three items from John today, relayed verbatim with times by obsidian-track-changes-41 (the historian's terminal):
+1. **Tracked mode** (agents must suggest on a note he marks, separate from Approve). Proposal `dev-docs/design/tracked-mode-proposal.md` (c24ccaf). Card presented: `dev-docs/design-board/2026-12-11-tracked-mode-agents-must-suggest-on-a-note-you-m.md` (new decisions). Build only on his answer.
+2. **Agents cannot answer a comment on highlighted text** (a defect fix he asked for; auto release covers it). Brief `dev-docs/runs/2026-12-11-answer-a-highlight/brief.md`; a builder was running at handoff in worktree /private/tmp/claude-502/otca-on, branch build/suggest-on (agent tool 0.4.3, `suggest --on <comment>`). On its report: cold verifier, ff main, push umbridge, tell watchbill.
+3. **Separate show/hide toggles in the review panel**, John 2026-12-11 ~12:15, verbatim: "right now, hiding the 'resolved' hides the highlights too. there shuld be a separate show-hide toggles for the right sidebar (not a roll up accordian, but a show/hide)". Today `renderResolvedSection` puts resolved threads and resolved lone highlights in one fold. Build: header toggles (e.g. "Resolved comments", "Highlights"), each showing or hiding those cards in place, every button with its rollover; decide per-panel vs persisted (ask him if unclear); test-vault screenshot; ships as the next fork release (jtr.12, with the history plugin half if ready, or alone).
+
+Also: card types refreshed for watchbill 0.10.103 (8269e28); the new `dev-docs/judging-board/` and `_types/design-document.md` from that refresh are left untracked (the `.base` files hit the Base gate in this vaultless home; the board move used the refresh's own commit). Board-view patch for `_design-board.base` waits on watchbill's fix.
