@@ -1,5 +1,5 @@
 ---
-_human_verdict: agents drafting
+_human_verdict: new decisions
 title: Where See what changed gets the approved text
 type: decision
 kind: decision
@@ -28,8 +28,8 @@ human_note:
 human_words:
 snooze_until:
 previous_verdict:
-moved_at:
-moved_by:
+moved_at: "2026-12-11T16:21:13-0500"
+moved_by: trackchg-architect-ho4
 working_by:
 waiting_on:
 revisit_when:
@@ -40,29 +40,32 @@ review_marks:
 # Where See what changed gets the approved text
 
 > [!todo] Your move · obsidian-track-changes · trackchg-architect-ho4
-> Nothing yet: trackchg-architect-ho4 is still writing this card; it is not in front of you.
+> You are looking at a decision from trackchg-architect-ho4. **Your move:** drag it to **yes, show me** to accept the recommendation (snapshot then git) and see the design change as Track Changes suggestions first, or to **yes, just do it** to accept it and let trackchg-architect-ho4 write it plainly and execute at once; or to **no**, **revise proposal**, **revise card**, **later**, **after POC**, **after MVP**, **talk**, or **snoozed**; or answer in chat. **Then:** trackchg-architect-ho4 acts on your answer.
 > Talk to [the agent that wrote this](http://susanbones:5465/herdr-jump#d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · [the seat that holds it now](http://susanbones:5465/herdr-owner#d3976a38-af3f-4b64-a90a-f4f65bb1f3a0)
 
 ## The question
 
 Keep a snapshot of the approved text in the plugin's own folder at each Approve, with git as the fallback, so See what changed works on the iPad?
 
-- **Problem:** [fill in: the problem this solves: why he might want it, in a sentence]
-- **Proposal:** [fill in: what the card proposes, in a sentence: the recommendation as a change]
-- **From:** [fill in: where the question comes from (his words with the time and the channel, a card, a report), with its link; or delete this line when the card cites no source]
+- **Problem:** you asked for "See what changed" in this release, but a note keeps only a fingerprint of the text you approved, not the text, so there is nothing to compare against; most of your vaults are not git repositories, and the iPad cannot run git.
+- **Proposal:** at each Approve, the plugin saves the approved text in its own plugin folder (a cache, newest few per note); See what changed reads it first and falls back to git on a desktop vault that is a repository.
+- **From:** your "2 sure" (chat in trackchg-architect-ho3's tab, 2026-12-11, after the council) to building See what changed now; the gap is the AMBIGUITY in [[dev-docs/design/review-panel-v2|review panel v2, section 4]].
 
 ## Why this is being asked
 
-**Start here.** [fill in: what this is about, for a reader coming to it cold a month from now, and what waits on the answer; how it arose goes in History]
+**Start here.** Review panel v2 adds a "See what changed" button to a note whose text changed after you approved it: it shows the difference between the text now and the text you approved. To show that, the plugin needs the approved text from somewhere. This card picks where. The rest of the panel v2 build goes ahead without it; only the diff waits.
 
 **Terms.**
-- [fill in: every term, id, acronym, seat name and file this card uses, defined before it is used]
+- **Approval fingerprint**: the hash Approve writes into the note (`otc_approved_hash`); it proves whether the text changed, but cannot show how.
+- **Snapshot**: a copy of the approved text (marks resolved as at approval) saved by the plugin at Approve time.
+- **Plugin folder**: `.obsidian/plugins/track-changes/` in each vault, where the plugin keeps its settings; it syncs wherever your sync carries plugin data.
+- **otc_approved_sha**: the git commit the note was at when approved, when the vault is a git repository.
 
 ## Design impact
 
-[fill in: for each document, tool or seat the answer changes: its link, what it says or does today, what it will say or do after a yes; or `No design change:` and the reason. A card that proposes or changes a field, switch, flag or setting adds a section here laying each out: its name in bold, then what it is, its values (one bullet each), who reads it, the default]
+[[dev-docs/design/review-panel-v2|Review panel v2]] section 4 holds this as an open AMBIGUITY; on a yes it reads: snapshot first, git second, and otherwise the button says "the approved text is not on this device". The project rule "no sidecar state" (CLAUDE.md) gets one exception: the snapshot is a cache, never the record; the record stays the fingerprint in the note.
 
-**Binds:** [fill in: the seats whose behaviour changes] · **Your part:** [fill in: what he does after a yes, blocking or queued; or nothing new; when it changes a gate or a field, the steward's records step comes before the landing] · **Does not change:** [fill in: what a reader might assume changes]
+**Binds:** the lead designer (the build) · **Your part:** nothing new · **Does not change:** the note's frontmatter, the fingerprint, or how approval is checked; notes approved before this release have no snapshot (git or nothing for them).
 
 ## Unknowns
 
@@ -70,21 +73,23 @@ Keep a snapshot of the approved text in the plugin's own folder at each Approve,
 
 ## Options and consequences
 
-- **snapshot then git** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
-- **git only** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
-- **snapshot only** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
+- **snapshot then git** (recommended): works on the iPad and in vaults without git; on a git vault, old approvals still diff. Cost: a few kilobytes per approved note in the plugin folder, pruned to the newest few. Undo: delete the folder.
+- **git only** (viable): no state outside the note, but the button works only on a desktop vault that is a git repository with the approval committed; on the iPad and most of your vaults it never works.
+- **snapshot only** (fallback): simpler, but approvals made before this release, and on a device whose plugin data did not sync, can never be diffed even where git has the text.
 
 ## Recommendation
 
-**snapshot then git.** [fill in: the reason, in a sentence or two; what the seat does on a yes]
+**snapshot then git.** Moderate: the facts favour it (the iPad and non-git vaults), but it bends the no-sidecar rule, which is your preference to weigh. On a yes I build it into the panel v2 release and close the AMBIGUITY.
 
 ## History
 
-[fill in: how the question arose, at most five lines: the human's words verbatim with the time and the channel; earlier rounds; who was consulted]
+John, 2026-12-11, chat in trackchg-architect-ho3's tab, verbatim: "2 sure" (to building See what changed in this release; the council's change 6). Found while writing the decisions of record (trackchg-architect-ho4).
 
 ## Links
 
-- [fill in: every document that bears on it, each labelled with what it is]
+- [[dev-docs/design/review-panel-v2|review-panel-v2]]: the decisions of record; section 4 is this question.
+- [[dev-docs/design/review-panel-v2-council|review-panel-v2-council]]: the council finding that proposed See what changed (change 6).
+- [[dev-docs/design/otc-format-2|otc-format-2]]: the frontmatter keys, including otc_approved_sha.
 
 ## The human's words
 
@@ -98,6 +103,7 @@ Keep a snapshot of the approved text in the plugin's own folder at each Approve,
 One line per edit: when, who (name, role, session), what. Written by the `watchbill decide` verbs and `watchbill decisions` sweeps; an agent that edits the card by hand adds its own line the same way.
 
 - 2026-12-11T16:20:31-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · created the card [lane: agents drafting]
+- 2026-12-11T16:21:13-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · moved agents drafting → new decisions [lane: new decisions]
 
 ## John's comments
 
