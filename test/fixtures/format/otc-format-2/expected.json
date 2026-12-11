@@ -242,6 +242,7 @@
     "track_changes": "tracked"
    },
    "keys_after": {
+    "status": "accepted",
     "otc_approved_by": "Pat Example",
     "otc_approved_at": "2026-12-11T14:25:00-05:00",
     "otc_approved_via": "track-changes panel",
@@ -256,7 +257,6 @@
     "approved_sha",
     "approved_via",
     "approved_whole_sha",
-    "status",
     "track_changes"
    ],
    "body_unchanged": true,
@@ -281,6 +281,80 @@
    "open_threads": 0,
    "open": 1,
    "refused": true
+  },
+  "tracked-beside-v1-ignore": {
+   "before": "approve/tracked-beside-v1-ignore.before.md",
+   "after": "approve/tracked-beside-v1-ignore.after.md",
+   "keys_before": {
+    "otc_mode": "tracked",
+    "track_changes": "ignore"
+   },
+   "keys_after": {
+    "track_changes": "ignore",
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:83357e958c2874f8",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:83357e958c2874f8",
+   "proposed_hash": "sha256:83357e958c2874f8",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:83357e958c2874f8"
+  },
+  "v1-ignore-only": {
+   "before": "approve/v1-ignore-only.before.md",
+   "after": "approve/v1-ignore-only.after.md",
+   "keys_before": {
+    "track_changes": "ignore"
+   },
+   "keys_after": {
+    "track_changes": "ignore",
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:83357e958c2874f8"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:83357e958c2874f8",
+   "proposed_hash": "sha256:83357e958c2874f8",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:83357e958c2874f8"
+  },
+  "v1-tracked-beside-otc-mode": {
+   "before": "approve/v1-tracked-beside-otc-mode.before.md",
+   "after": "approve/v1-tracked-beside-otc-mode.after.md",
+   "keys_before": {
+    "otc_mode": "tracked",
+    "track_changes": "tracked"
+   },
+   "keys_after": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:83357e958c2874f8",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [
+    "track_changes"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:83357e958c2874f8",
+   "proposed_hash": "sha256:83357e958c2874f8",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:83357e958c2874f8"
   }
  },
  "withdraw": {
@@ -442,7 +516,9 @@
      "2026-10-23T10:00:00-04:00 · card x"
     ]
    },
-   "keys_after": {},
+   "keys_after": {
+    "status": "accepted"
+   },
    "keys_absent": [
     "amended",
     "approved_at",
@@ -450,8 +526,7 @@
     "approved_hash",
     "approved_sha",
     "approved_via",
-    "approved_whole_sha",
-    "status"
+    "approved_whole_sha"
    ],
    "body_unchanged": true,
    "base_hash": "sha256:b0030813bafc232f",
@@ -550,12 +625,12 @@
    },
    "keys_after": {
     "otc_approved_by": "Pat Example",
-    "otc_approved_at": "2026-10-22T13:20:00-04:00"
+    "otc_approved_at": "2026-10-22T13:20:00-04:00",
+    "status": "accepted"
    },
    "keys_absent": [
     "approved_at",
-    "approved_by",
-    "status"
+    "approved_by"
    ],
    "body_unchanged": true,
    "base_hash": "sha256:a9e2f785a9bbab8a",
@@ -565,8 +640,29 @@
    "open": 0,
    "changes": [
     "approved_by -> otc_approved_by",
-    "approved_at -> otc_approved_at",
-    "removed status: accepted (written by Approve; approval state is computed in format 2)"
+    "approved_at -> otc_approved_at"
+   ]
+  },
+  "ignore-beside-otc-mode": {
+   "before": "migrate/ignore-beside-otc-mode.before.md",
+   "after": "migrate/ignore-beside-otc-mode.after.md",
+   "keys_before": {
+    "otc_mode": "tracked",
+    "track_changes": "ignore"
+   },
+   "keys_after": {
+    "otc_mode": "tracked",
+    "track_changes": "ignore"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:521b25cc458684eb",
+   "proposed_hash": "sha256:521b25cc458684eb",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "changes": [
+    "left track_changes: 'ignore' (otc_mode is present; an ignore line is never removed or overwritten; decide it by hand)"
    ]
   },
   "ignore": {
@@ -622,6 +718,29 @@
    "open_threads": 0,
    "open": 0,
    "changes": []
+  },
+  "tracked-beside-otc-mode": {
+   "before": "migrate/tracked-beside-otc-mode.before.md",
+   "after": "migrate/tracked-beside-otc-mode.after.md",
+   "keys_before": {
+    "otc_mode": "ignore",
+    "track_changes": "tracked"
+   },
+   "keys_after": {
+    "otc_mode": "ignore"
+   },
+   "keys_absent": [
+    "track_changes"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:521b25cc458684eb",
+   "proposed_hash": "sha256:521b25cc458684eb",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "changes": [
+    "removed track_changes (otc_mode is present and wins)"
+   ]
   },
   "tracked-v1": {
    "before": "migrate/tracked-v1.before.md",
@@ -682,6 +801,7 @@
     "review": "whole"
    },
    "keys_after": {
+    "status": "accepted",
     "otc_approved_by": "Pat Example",
     "otc_approved_at": "2026-10-22T13:20:00-04:00",
     "otc_approved_via": "card 2026-10-22-x",
@@ -699,8 +819,7 @@
     "approved_hash",
     "approved_sha",
     "approved_via",
-    "approved_whole_sha",
-    "status"
+    "approved_whole_sha"
    ],
    "body_unchanged": true,
    "base_hash": "sha256:3ba9284b88b69526",
@@ -709,7 +828,6 @@
    "open_threads": 0,
    "open": 0,
    "changes": [
-    "removed status: accepted (written by Approve; approval state is computed in format 2)",
     "approved_by -> otc_approved_by",
     "approved_at -> otc_approved_at",
     "approved_via -> otc_approved_via",

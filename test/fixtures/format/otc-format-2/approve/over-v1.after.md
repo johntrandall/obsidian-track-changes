@@ -1,5 +1,6 @@
 ---
 title: Plan
+status: accepted
 cards: []
 otc_approved_by: Pat Example
 otc_approved_at: "2026-12-11T14:25:00-05:00"

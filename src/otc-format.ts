@@ -309,18 +309,15 @@ export function readShow(fm: Frontmatter): Shows | null {
 // ---- writing (patches) ----
 
 /**
- * Removing version 1's anchor keys (approved_*, amended) and an
- * Approve-written `status: accepted` (one with an approved_at, of either
- * version, beside it). Any other `status` is its owner's and stays.
+ * Removing version 1's anchor keys (approved_*, amended). `status` is never
+ * written or removed, whatever sits beside it, `status: accepted` next to an
+ * approved_at included: it belongs to its owner (watchbill writes it as a
+ * document's life stage; spec 99cae55).
  */
 export function v1Cleanup(fm: Frontmatter): Patch {
-  const patch: Patch = Object.keys(V1_TO_V2)
+  return Object.keys(V1_TO_V2)
     .filter((k) => k !== MODE_KEY_V1 && k in fm)
     .map((k): [string, null] => [k, null]);
-  const status = typeof fm.status === "string" ? fm.status.trim().toLowerCase() : "";
-  const at = (k: string): boolean => k in fm && !(Array.isArray(fm[k]) && fm[k].length === 0);
-  if (status === "accepted" && (at("approved_at") || at("otc_approved_at"))) patch.push(["status", null]);
-  return patch;
 }
 
 function merge(patch: Patch, key: string, value: string | string[] | null): void {
@@ -367,8 +364,8 @@ export function withdrawPatch(fm: Frontmatter): Patch {
 
 /**
  * Withdraw approval: every otc_approved_* key and otc_amended removed, with
- * version 1's approved_*, amended and an Approve-written `status: accepted`;
- * `otc_mode` left as it is; an emptied block goes entirely. Returns the new
+ * version 1's approved_* and amended; `status` never touched; `otc_mode`
+ * left as it is; an emptied block goes entirely. Returns the new
  * text and the frontmatter lines removed (for Undo).
  */
 export function withdrawText(text: string): { text: string; removed: string[] } {
