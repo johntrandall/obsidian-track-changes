@@ -58,4 +58,6 @@ When the format changes, the release goes in this order: the agent tool first (i
 
 ## Open
 
+- **Plugin CRLF quirk (found by the 0.4.4 verifier, 2026-12-11):** `findIndentedCodeRegions` tests blank lines with `/^[ \t]*$/`, which fails on `\r`, so on a CRLF note read raw (`vault.cachedRead`, unopened notes) the plugin misses an indented code block and counts a mark inside it, while the tool (which reads with newline translation) does not. Open notes are LF in CodeMirror, so they agree. Fix in the plugin with format 2: normalise line endings before finding code regions; add a CRLF indented-block case to the shared fixtures. Also: open counts differ for a suggestion with an attached comment (plugin 1, tool 2); both agree on zero, which is what approval needs, but format 2 should define the count.
+
 - The review panel v2 design (`dev-docs/design/mocks/2026-12-11-review-panel-v2/`, approved; council findings in `review-panel-v2-council.md`) is built on this format.
