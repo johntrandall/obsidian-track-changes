@@ -10,7 +10,7 @@ h1{font-size:1.35em;margin:0 0 6px}h2{font-size:1.05em;margin:28px 0 8px}
 .cap{font-size:12.5px;margin-top:6px;color:var(--muted);max-width:300px}
 .cap b{color:var(--fg)}
 .side{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:12px;font-size:13px;min-height:200px}
-.icon{width:15px;height:15px;stroke-width:2;vertical-align:-3px}
+.icon{width:15px;height:15px;flex:0 0 15px;stroke-width:2;vertical-align:-3px}
 .appr{border:1px solid var(--bd);border-radius:6px;background:var(--card);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .status{display:flex;gap:6px;align-items:flex-start;font-weight:600}
 .status .sub{font-weight:400;color:var(--muted);font-size:12px;display:block}
