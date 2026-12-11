@@ -1,5 +1,5 @@
 ---
-_human_verdict: new decisions
+_human_verdict: agent working
 title: "Tracked mode: agents must suggest on a note you mark"
 type: decision
 kind: decision
@@ -13,24 +13,24 @@ unblocks: the tracked-mode build in the agent tool and the plugin
 asked_by: trackchg-architect-ho2
 asked_at: "2026-12-11T12:13:07-0500"
 asked_via: chat
-status: open
+status: answered
 applied_at:
 applied_how:
 undo:
-source:
-recorded_where:
-relayed_by:
+source: relay
+recorded_where: relayed by trackchg-architect-ho3, heard by session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0
+relayed_by: trackchg-architect-ho3
 spawned:
 subject:
 subject_fingerprint:
 presented_hash:
-human_note:
-human_words:
+human_note: "Recorded from decisions.md (row 2026-12-11 'Approving a note turns on tracked mode', chat in trackchg-architect-ho3's tab, committed 8f6f664's day). He changed the recommendation: Approve turns tracked mode on (not a default-off checkbox). Key renamed by later decisions to otc_mode: tracked (format 2). Seen-hash not decided."
+human_words: "agents sohuld use \"track changes\" toggle. should automaticlaly come one when document approval toggle is on."
 snooze_until:
-previous_verdict:
-moved_at: "2026-12-11T12:14:23-0500"
-moved_by: trackchg-architect-ho2
-working_by:
+previous_verdict: yes, show me
+moved_at: "2026-12-11T16:18:17-0500"
+moved_by: trackchg-architect-ho4
+working_by: trackchg-architect-ho4
 waiting_on:
 revisit_when:
 revisit_of:
@@ -40,7 +40,7 @@ review_marks:
 # Tracked mode: agents must suggest on a note you mark
 
 > [!todo] Your move · obsidian-track-changes · trackchg-architect-ho2
-> You are looking at a decision from trackchg-architect-ho2. **Your move:** drag it to **yes, show me** to accept the recommendation (Yes, with a seen-hash recorded when tracking is switched on, and an Approve checkbox to switch tracking on, default off.) and see the design change as Track Changes suggestions first, or to **yes, just do it** to accept it and let trackchg-architect-ho2 write it plainly and execute at once; or to **no**, **revise proposal**, **revise card**, **later**, **after POC**, **after MVP**, **talk**, or **snoozed**; or answer in chat. **Then:** trackchg-architect-ho2 acts on your answer.
+> Nothing for you: trackchg-architect-ho4 is working on it now.
 > Talk to [the agent that wrote this](http://susanbones:5465/herdr-jump#853fcbfc-75c6-4d94-88e7-97c6d1d942f2) · [the seat that holds it now](http://susanbones:5465/herdr-owner#853fcbfc-75c6-4d94-88e7-97c6d1d942f2)
 
 ## The question
@@ -89,6 +89,10 @@ The agent tool gains the refusal, the hook and the `drift` check; the plugin gai
 
 ## The human's words
 
+> agents sohuld use "track changes" toggle. should automaticlaly come one when document approval toggle is on.
+
+(relayed by trackchg-architect-ho3, 2026-12-11T14:12:00-05:00, recorded by d3976a38-af3f-4b64-a90a-f4f65bb1f3a0)
+
 ## Talk to the agent
 
 - [Focus the agent that asked](http://susanbones:5465/herdr-jump#853fcbfc-75c6-4d94-88e7-97c6d1d942f2)
@@ -100,6 +104,8 @@ One line per edit: when, who (name, role, session), what. Written by the `watchb
 
 - 2026-12-11T12:13:13-0500 · trackchg-architect-ho2 (lead-designer, session 853fcbfc-75c6-4d94-88e7-97c6d1d942f2) · created the card [lane: agents drafting]
 - 2026-12-11T12:14:23-0500 · trackchg-architect-ho2 (lead-designer, session 853fcbfc-75c6-4d94-88e7-97c6d1d942f2) · moved agents drafting → new decisions [lane: new decisions]
+- 2026-12-11T16:17:58-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · recorded the human's relayed answer: yes, show me (held in agent editing from new decisions, then yes, show me) [lane: yes, show me]
+- 2026-12-11T16:18:17-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · moved yes, show me → agent working (by trackchg-architect-ho4) (held in agent editing from yes, show me, then agent working) [lane: agent working]
 
 ## John's comments
 
