@@ -28,6 +28,7 @@ Steward: none (a software project). Scheduled fallback: none; nothing restarts a
 | Date | Origin (name, session id) | Receiver (name, session id) | Scope | Historian exited |
 |---|---|---|---|---|
 | 2026-10-23 | founding session `obsidian-track-changes-df`, 8a6e4f5e-cd18-45bb-9f14-4fba643fefd0 | `trackchg-architect`, 988b396b-f824-464e-83db-39e5a05961e0 | session | no |
+| 2026-12-11 | `trackchg-architect-ho3`, 0bc07504-a740-4dbc-a586-e94b0a84be02 | `trackchg-architect-ho4` (Herdr terminal t20w) | session | no |
 
 ## Works with its partner: the agent tool
 
