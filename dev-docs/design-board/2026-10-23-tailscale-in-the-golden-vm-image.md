@@ -3,7 +3,7 @@ _human_verdict: agent waiting
 title: Tailscale in the golden VM image
 type: decision
 kind: decision
-weight: quick
+attention_weight: quick
 asks:
 system: obsidian-track-changes
 question: Install the Tailscale program (no login) in the golden image macos-15.7-l2-dev, so each VM cloned from it joins the tailnet under its own name at first boot with an ephemeral key?

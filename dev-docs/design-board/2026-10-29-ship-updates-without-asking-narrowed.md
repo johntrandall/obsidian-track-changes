@@ -3,7 +3,7 @@ _human_verdict: processed
 title: Ship updates without asking (narrowed)
 type: decision
 kind: decision
-weight: quick
+attention_weight: quick
 asks:
 system: obsidian-track-changes
 question: May the obsidian-track-changes architect ship updates without asking, narrowed to parser, rendering, styles, and docs fixes released with npm test and the WebKit run green and a render seen, never a change to how accept, reject, or finalize write to your notes?

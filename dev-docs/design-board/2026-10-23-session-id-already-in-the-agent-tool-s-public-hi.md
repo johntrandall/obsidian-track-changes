@@ -3,7 +3,7 @@ _human_verdict: new decisions
 title: "Session id already in the agent tool's public history"
 type: decision
 kind: decision
-weight: quick
+attention_weight: quick
 system: obsidian-track-changes
 question: "Excuse the two trailer lines already public in the agent tool's 0.1.11 commit (a session id) in the release scan, and push 0.2.0 on top, leaving the public history as it is?"
 options: ["excuse", "rewrite", "push-anyway"]
@@ -101,6 +101,7 @@ One line per edit: when, who (name, role, session), what. Written by the `watchb
 - 2026-10-25T10:52:46-0400 · trackchg-architect (architect, session 988b396b-f824-464e-83db-39e5a05961e0) · rewrote the Your move callout to the current wording (watchbill decisions your-move, 0.10.69)
 - 2026-10-29T18:16:43-0400 · trackchg-architect (architect, session 988b396b-f824-464e-83db-39e5a05961e0) · rewrote the Your move callout to the current wording, and its herdr links on the bridge's host (watchbill decisions your-move, 0.10.69) (held in agent editing from new decisions, back to new decisions)
 - 2026-10-29T18:16:43-0400 · trackchg-architect (architect, session 988b396b-f824-464e-83db-39e5a05961e0) · the Your move backfill: refreshed the card (held in agent editing from new decisions), then back in new decisions
+- 2026-12-11T12:12:11-0500 · trackchg-architect-ho2 (lead-designer, session 853fcbfc-75c6-4d94-88e7-97c6d1d942f2) · the lanes refresh: refreshed the card (held in agent editing from new decisions), then back in new decisions
 
 ## John's comments
 

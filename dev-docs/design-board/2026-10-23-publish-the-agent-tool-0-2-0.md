@@ -3,7 +3,7 @@ _human_verdict: agent waiting
 title: Publish the agent tool 0.2.0
 type: decision
 kind: decision
-weight: quick
+attention_weight: quick
 system: obsidian-track-changes
 question: "Publish the agent tool's 0.1.12 and 0.2.0 changes to the public repository as one release, 0.2.0, and refresh the marketplace so every session gets it?"
 options: []

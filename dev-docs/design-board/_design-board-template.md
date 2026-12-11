@@ -3,7 +3,7 @@ _human_verdict:           # the lane, first so the human finds it: his (`yes, sh
 title: ""                 # short, at most 60 characters (about eight words): a noun phrase or a short question naming the decision, never its options; the H1 repeats it
 type: decision
 kind: decision            # decision | approval
-weight: quick             # quick or big: a big card (a document review, a design or ADR approval) is presented in `documents to review`
+attention_weight: quick   # quick or big (0.10.102: the key was weight): a big card (a document review, a design or ADR approval) is presented in `documents to review`
 asks:                     # approval: the card asks him to approve its subject document as a whole (his yes writes the approval record on it); blank: a yes answers the question and approves no document (0.10.58)
 system: "obsidian-track-changes"       # registry name
 question: ""              # one line: the card's title; one decision per card (split a question with independent parts)
@@ -34,7 +34,7 @@ waiting_on:               # with the waiting lane
 revisit_when:             # with the scheduled lane: a date (ISO) or a condition
 revisit_of:               # a revisit card: the card it revisits
 revisits: []              # the original: its revisit cards
-review_marks: []          # a Track Changes review card: the suggestions it waits on (`decide --await-review`); the sweep answers the card from what the human does in the document
+review_marks: []          # a Track Changes review card: the suggestions it waits on (`decide --await-review`); the sweep script answers the card from what the human does in the document
 ---
 # [fill in: the title, at most 60 characters]
 

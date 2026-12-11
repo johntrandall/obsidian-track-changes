@@ -3,7 +3,7 @@ _human_verdict: processed
 title: Ship the ignore marker
 type: decision
 kind: decision
-weight: quick
+attention_weight: quick
 asks:
 system: obsidian-track-changes
 question: "Ship the ignore marker (a note whose front matter says track_changes: ignore keeps its marks as data: the plugin lists and counts none of them and offers no accept or reject there, and the agent tool refuses to act on them) as agent tool 0.3.3 and in the next fork release?"

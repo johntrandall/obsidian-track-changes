@@ -3,7 +3,7 @@ _human_verdict: processed
 title: Rollover help on every button
 type: decision
 kind: approval
-weight: quick
+attention_weight: quick
 asks:
 system: obsidian-track-changes
 question: Give every button in the review panel and the overview a rollover (hover tooltip) that says what it does and what it does not do?

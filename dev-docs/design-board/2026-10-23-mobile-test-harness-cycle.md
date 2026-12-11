@@ -3,7 +3,7 @@ _human_verdict: agent waiting
 title: Mobile test harness cycle
 type: decision
 kind: approval
-weight: quick
+attention_weight: quick
 asks:
 system: obsidian-track-changes
 question: Build and land an iPad test harness (WebKit unit run, mobile emulation in the VM, a manual iPad checklist) with an Opus builder, if it fits in a day?

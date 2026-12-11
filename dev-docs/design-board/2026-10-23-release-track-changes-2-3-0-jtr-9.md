@@ -3,7 +3,7 @@ _human_verdict: processed
 title: Release Track Changes 2.3.0-jtr.9
 type: decision
 kind: decision
-weight: quick
+attention_weight: quick
 asks:
 system: obsidian-track-changes
 question: "Release the fork as 2.3.0-jtr.9 (the review panel's comment count fix) on GitHub and install it in every open vault, as with jtr.4 to jtr.8?"

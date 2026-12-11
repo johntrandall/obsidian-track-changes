@@ -3,7 +3,7 @@ _human_verdict: new decisions
 title: Accessibility grants in the golden VM
 type: decision
 kind: decision
-weight: quick
+attention_weight: quick
 asks:
 system: obsidian-track-changes
 question: Switch on Accessibility for the four TCC principal apps in the golden VM image macos-15.7-l2-dev, through Screen Sharing (about five minutes)?
@@ -121,6 +121,7 @@ One line per edit: when, who (name, role, session), what. Written by the `watchb
 - 2026-10-27T21:31:29-0400 · trackchg-architect (architect, session 988b396b-f824-464e-83db-39e5a05961e0) · replied: Before you start: the golden VM stopped around 03:03 on 2026-10-25 (its disk's last write) and is still off, so the Scr… (held in agent editing from new decisions, back to new decisions)
 - 2026-10-29T18:16:42-0400 · trackchg-architect (architect, session 988b396b-f824-464e-83db-39e5a05961e0) · rewrote the Your move callout to the current wording, and its herdr links on the bridge's host (watchbill decisions your-move, 0.10.69) (held in agent editing from new decisions, back to new decisions)
 - 2026-10-29T18:16:42-0400 · trackchg-architect (architect, session 988b396b-f824-464e-83db-39e5a05961e0) · the Your move backfill: refreshed the card (held in agent editing from new decisions), then back in new decisions
+- 2026-12-11T12:12:11-0500 · trackchg-architect-ho2 (lead-designer, session 853fcbfc-75c6-4d94-88e7-97c6d1d942f2) · the lanes refresh: refreshed the card (held in agent editing from new decisions), then back in new decisions
 
 ## John's comments
 
