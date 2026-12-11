@@ -1,0 +1,15 @@
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
+flowchart TB
+  subgraph FR["Mode: free (the default)"]
+    direction LR
+    FU["<b>Not approved</b><br/>Agents edit directly.<br/>An ordinary draft."]
+    FA["<b>Approved</b><br/>Agents edit directly.<br/>Any agent edit turns the state dirty,<br/>and the panel shows it."]
+    FU ~~~ FA
+  end
+  subgraph TR["Mode: tracked (agents must suggest)"]
+    direction LR
+    TU["<b>Not approved</b><br/>Agents may only propose.<br/>John reads the draft<br/>before he approves it."]
+    TA["<b>Approved</b><br/>Agents may only propose: delta-open.<br/>Dirty only after John accepts<br/>or a write the guard cannot see."]
+    TU ~~~ TA
+  end
+  FR ~~~ TR

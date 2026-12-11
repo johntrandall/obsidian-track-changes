@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph OBS["Obsidian plugin (John's side)"]
+    T["Review panel toggle<br/>'Agents must use track changes'"]
+    D["Shows the mode<br/>and the approval line"]
+  end
+  subgraph NOTE["The note's frontmatter"]
+    K["track_changes:<br/>free | tracked | ignore"]
+    A["Approval record<br/>status, approved_*, amended"]
+  end
+  subgraph AGT["Agent Claude Code plugin (enforcement)"]
+    H["PreToolUse hook<br/>Edit | Write | MultiEdit"]
+    C["Command<br/>refuses direct writes,<br/>allows suggest"]
+  end
+  subgraph DET["Detection backstop"]
+    R["drift<br/>hash against approved_hash"]
+  end
+  T -- "writes on John's click" --> K
+  K -- "read" --> D
+  A -- "read" --> D
+  H -- "reads" --> K
+  C -- "reads" --> K
+  R -- "reads" --> A
+  R -. "dirty shows in panel" .-> D
