@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Track Changes for Obsidian (fork): review what your agents suggest">
+  <title>Track Changes for Obsidian (fork)</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#160f28"/>
+      <stop offset="1" stop-color="#2c1d50"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.76" cy="0.5" r="0.42">
+      <stop offset="0" stop-color="#8b6cff" stop-opacity="0.40"/>
+      <stop offset="1" stop-color="#8b6cff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#ffffff" fill-opacity="0.055"/>
+    </pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#05020c" flood-opacity="0.55"/>
+    </filter>
+    <g id="crystal">
+      <polygon points="0,-40 -26,-14 2,4" fill="#ddd1ff"/>
+      <polygon points="0,-40 26,-14 2,4" fill="#a88fff"/>
+      <polygon points="26,-14 20,28 2,4" fill="#7b5cf5"/>
+      <polygon points="20,28 0,42 2,4" fill="#5536cf"/>
+      <polygon points="0,42 -20,28 2,4" fill="#6a4be3"/>
+      <polygon points="-20,28 -26,-14 2,4" fill="#9277ff"/>
+      <polygon points="0,-40 26,-14 20,28 0,42 -20,28 -26,-14" fill="none" stroke="#f1ecff" stroke-opacity="0.55" stroke-width="1.5" stroke-linejoin="round"/>
+    </g>
+  </defs>
+
+  <rect width="1280" height="320" rx="20" fill="url(#bg)"/>
+  <rect width="1280" height="320" rx="20" fill="url(#dots)"/>
+  <rect width="1280" height="320" rx="20" fill="url(#glow)"/>
+
+  <!-- Text block -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="72" y="124" font-size="68" font-weight="800" fill="#f6f2ff" letter-spacing="-1.5">Track Changes</text>
+    <text x="75" y="164" font-size="23" font-weight="600" fill="#b9a6ff" letter-spacing="0.3">for Obsidian <tspan fill="#7f6bbf">·</tspan> fork</text>
+    <text x="74" y="222" font-size="29" font-weight="500" fill="#ece6fb">Review what your agents suggest.</text>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="600">
+    <text x="75" y="270"><tspan fill="#4fd69a">{++added++}</tspan><tspan fill="#ff7d8c" dx="16">{--cut--}</tspan><tspan fill="#ffc861" dx="16">{~~old~&gt;new~~}</tspan><tspan fill="#9fb4ff" dx="16">{&gt;&gt;note&lt;&lt;}</tspan></text>
+  </g>
+
+  <!-- Note card -->
+  <g filter="url(#shadow)">
+    <rect x="790" y="48" width="292" height="230" rx="14" fill="#faf8ff"/>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="818" y="92" font-size="19" font-weight="800" fill="#241a3d">Launch plan</text>
+    <!-- approved badge -->
+    <rect x="968" y="74" width="94" height="24" rx="12" fill="#e2f7ec" stroke="#2fb57a" stroke-width="1.5"/>
+    <path d="M980 86 l4 4 l8 -8" fill="none" stroke="#178a57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="998" y="91" font-size="12.5" font-weight="700" fill="#178a57">Approved</text>
+
+    <rect x="818" y="110" width="236" height="8" rx="4" fill="#ddd6ee"/>
+    <!-- row: insertion -->
+    <rect x="818" y="133" width="58" height="8" rx="4" fill="#ddd6ee"/>
+    <rect x="884" y="125" width="112" height="24" rx="6" fill="#d5f4e5"/>
+    <text x="892" y="142" font-size="15" font-weight="700" fill="#127a4a">ships Friday</text>
+    <line x1="892" y1="145.5" x2="988" y2="145.5" stroke="#2fb57a" stroke-width="1.6"/>
+    <rect x="1004" y="133" width="50" height="8" rx="4" fill="#ddd6ee"/>
+    <!-- row: deletion -->
+    <rect x="818" y="160" width="74" height="24" rx="6" fill="#ffe1e5"/>
+    <text x="827" y="177" font-size="15" font-weight="700" fill="#c3283f">maybe</text>
+    <line x1="824" y1="172" x2="886" y2="172" stroke="#d9304a" stroke-width="2"/>
+    <rect x="900" y="168" width="154" height="8" rx="4" fill="#ddd6ee"/>
+    <!-- row: substitution -->
+    <text x="818" y="212" font-size="15" font-weight="700" fill="#c3283f">draft</text>
+    <line x1="817" y1="207" x2="856" y2="207" stroke="#d9304a" stroke-width="2"/>
+    <text x="862" y="212" font-size="15" font-weight="700" fill="#8a7fa8">→</text>
+    <rect x="882" y="195" width="46" height="24" rx="6" fill="#d5f4e5"/>
+    <text x="889" y="212" font-size="15" font-weight="700" fill="#127a4a">final</text>
+    <rect x="936" y="203" width="118" height="8" rx="4" fill="#ddd6ee"/>
+    <!-- row: highlight -->
+    <rect x="818" y="236" width="40" height="8" rx="4" fill="#ddd6ee"/>
+    <rect x="864" y="230" width="100" height="20" rx="5" fill="#ffe7a3"/>
+    <rect x="872" y="236" width="84" height="8" rx="4" fill="#d9b24a" fill-opacity="0.6"/>
+    <rect x="970" y="236" width="56" height="8" rx="4" fill="#ddd6ee"/>
+  </g>
+
+  <!-- Crystal, overlapping the note corner -->
+  <g transform="translate(792 54) scale(0.78)" filter="url(#shadow)">
+    <use href="#crystal"/>
+  </g>
+
+  <!-- Review panel -->
+  <g filter="url(#shadow)">
+    <rect x="1100" y="66" width="150" height="198" rx="14" fill="#251c40" stroke="#6a57c9" stroke-width="1.5"/>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="1116" y="92" font-size="12" font-weight="800" fill="#b9a6ff" letter-spacing="1.6">REVIEW</text>
+    <text x="1234" y="92" font-size="12" font-weight="700" fill="#7f6bbf" text-anchor="end">3</text>
+    <!-- item 1: insertion, accepted -->
+    <rect x="1112" y="102" width="126" height="40" rx="8" fill="#30264f"/>
+    <rect x="1112" y="102" width="4" height="40" rx="2" fill="#4fd69a"/>
+    <rect x="1124" y="113" width="66" height="7" rx="3.5" fill="#4fd69a" fill-opacity="0.85"/>
+    <rect x="1124" y="126" width="46" height="6" rx="3" fill="#6d6290"/>
+    <circle cx="1220" cy="122" r="10" fill="#4fd69a"/>
+    <path d="M1215 122 l3.5 3.5 l6.5 -6.5" fill="none" stroke="#10301f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- item 2: comment thread -->
+    <rect x="1112" y="150" width="126" height="40" rx="8" fill="#30264f"/>
+    <rect x="1112" y="150" width="4" height="40" rx="2" fill="#9fb4ff"/>
+    <path d="M1124 158 h22 a4 4 0 0 1 4 4 v11 a4 4 0 0 1 -4 4 h-12 l-6 5 v-5 h-4 a4 4 0 0 1 -4 -4 v-11 a4 4 0 0 1 4 -4 z" fill="#9fb4ff"/>
+    <circle cx="1130" cy="167.5" r="1.6" fill="#251c40"/><circle cx="1135" cy="167.5" r="1.6" fill="#251c40"/><circle cx="1140" cy="167.5" r="1.6" fill="#251c40"/>
+    <rect x="1158" y="161" width="66" height="6" rx="3" fill="#8f86b3"/>
+    <rect x="1158" y="173" width="44" height="6" rx="3" fill="#6d6290"/>
+    <!-- accept / reject -->
+    <rect x="1112" y="204" width="88" height="32" rx="16" fill="#3ecf8e"/>
+    <path d="M1123 220 l4 4 l8 -8" fill="none" stroke="#0f2e1e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1140" y="225" font-size="13.5" font-weight="800" fill="#0f2e1e">Accept</text>
+    <rect x="1206" y="204" width="32" height="32" rx="16" fill="none" stroke="#ff7d8c" stroke-width="1.6"/>
+    <path d="M1217 215 l10 10 M1227 215 l-10 10" stroke="#ff7d8c" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+</svg>

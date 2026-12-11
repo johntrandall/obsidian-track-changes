@@ -1,5 +1,7 @@
 # Track Changes
 
+![Track Changes for Obsidian: review what your agents suggest](docs/images/banner.png)
+
 Review [CriticMarkup](http://criticmarkup.com/) suggestions in an Obsidian side panel. Accept, reject, or reply — straight back into the markdown, no sidecar state.
 
 ![Track Changes panel showing multi-author comments from Claude and GPT](docs/screenshot.png)
@@ -27,12 +29,32 @@ Steward: none (a software project). Scheduled fallback: none; nothing restarts a
 |---|---|---|---|---|
 | 2026-10-23 | founding session `obsidian-track-changes-df`, 8a6e4f5e-cd18-45bb-9f14-4fba643fefd0 | `trackchg-architect`, 988b396b-f824-464e-83db-39e5a05961e0 | session | no |
 
-## Agent setup
+## Works with its partner: the agent tool
 
-Your agent needs to know the mark format. Two starting points:
+This plugin is half of a pair. Its partner, **[obsidian-track-changes-agent](https://github.com/johntrandall/claude-plugin-obsidian-track-changes-agent)**, is the Claude Code plugin that AI agents use to write their suggestions and comments into your notes: it signs every mark with the agent's role, attaches its reasons as a comment, waits while you are typing, and answers your comments on highlighted text with a suggestion. You review and decide here. The two speak the same format (marks, approval keys, and the approval fingerprint) and are released together when that format changes. Any agent can also write the marks by hand: [`docs/SKILL.md`](https://github.com/philphilphil/obsidian-track-changes/blob/main/docs/SKILL.md) is a minimal reviewer skill to hand to it.
 
-- [`docs/SKILL.md`](https://github.com/philphilphil/obsidian-track-changes/blob/main/docs/SKILL.md) — a minimal reviewer skill you can hand to any agent.
-- [claude-plugin-obsidian-track-changes-agent](https://github.com/johntrandall/claude-plugin-obsidian-track-changes-agent) — a Claude Code plugin by [@johntrandall](https://github.com/johntrandall). It signs every mark, attaches rationale comments, holds off while you're typing, and can watch a note to answer your comments live. Third-party; not maintained here.
+### How it works, in three steps
+
+**1. You comment.** Highlight text and leave a comment, here asking for an earlier departure.
+
+![A note with a highlighted phrase and the reviewer's comment, shown in the review panel](docs/images/how-1-you-comment.png)
+
+**2. The agent suggests.** The agent tool turns your highlight into a suggestion that answers it, and proposes a second edit with its reason, both signed `Claude (editor)`:
+
+```
+obsidian-track-changes-agent suggest --as editor Weekend-plan.md \
+  --old "We leave Saturday morning" --new "We leave Saturday at 8 a.m." \
+  --why "A fixed time makes the drive easier to plan."
+obsidian-track-changes-agent suggest --as editor Weekend-plan.md \
+  --on 4 --new "drive home by 3 p.m." \
+  --why "Leaving by three avoids the traffic you mentioned."
+```
+
+![The agent's two suggestions in the note and as cards in the panel, each with Accept and Reject, the second carrying the reviewer's question and the agent's reply](docs/images/how-2-agent-suggests.png)
+
+**3. You decide.** Accept or Reject each card (or Accept all). The text changes; each conversation stays in the note, marked resolved, as the record.
+
+![The note after accepting both suggestions: clean text, the threads kept as resolved](docs/images/how-3-you-accept.png)
 
 ## Features
 
