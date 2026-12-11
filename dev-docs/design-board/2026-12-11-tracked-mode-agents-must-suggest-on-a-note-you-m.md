@@ -1,5 +1,5 @@
 ---
-_human_verdict: agent working
+_human_verdict: processed
 title: "Tracked mode: agents must suggest on a note you mark"
 type: decision
 kind: decision
@@ -13,9 +13,9 @@ unblocks: the tracked-mode build in the agent tool and the plugin
 asked_by: trackchg-architect-ho2
 asked_at: "2026-12-11T12:13:07-0500"
 asked_via: chat
-status: answered
-applied_at:
-applied_how:
+status: applied
+applied_at: "2026-12-11T16:19:59-0500"
+applied_how: "Written into [[dev-docs/design/review-panel-v2|review panel v2, the decisions of record]] (decision 2 and section 3) and [[dev-docs/design/tracked-mode-proposal|the tracked-mode proposal]], now status accepted with your two changes: Approve turns tracked mode on, key otc_mode: tracked. Seen-hash left out of this release. Commit e8f8755. The build follows (format 2 + panel v2 paired release)."
 undo:
 source: relay
 recorded_where: relayed by trackchg-architect-ho3, heard by session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0
@@ -28,9 +28,9 @@ human_note: "Recorded from decisions.md (row 2026-12-11 'Approving a note turns 
 human_words: "agents sohuld use \"track changes\" toggle. should automaticlaly come one when document approval toggle is on."
 snooze_until:
 previous_verdict: yes, show me
-moved_at: "2026-12-11T16:18:17-0500"
+moved_at: "2026-12-11T16:19:59-0500"
 moved_by: trackchg-architect-ho4
-working_by: trackchg-architect-ho4
+working_by:
 waiting_on:
 revisit_when:
 revisit_of:
@@ -40,7 +40,7 @@ review_marks:
 # Tracked mode: agents must suggest on a note you mark
 
 > [!todo] Your move · obsidian-track-changes · trackchg-architect-ho2
-> Nothing for you: trackchg-architect-ho4 is working on it now.
+> Done: applied (Written into dev-docs/design/review-panel-v2|review panel v2, the decisions of record (decision 2 and section 3) and de…).
 > Talk to [the agent that wrote this](http://susanbones:5465/herdr-jump#853fcbfc-75c6-4d94-88e7-97c6d1d942f2) · [the seat that holds it now](http://susanbones:5465/herdr-owner#853fcbfc-75c6-4d94-88e7-97c6d1d942f2)
 
 ## The question
@@ -106,9 +106,14 @@ One line per edit: when, who (name, role, session), what. Written by the `watchb
 - 2026-12-11T12:14:23-0500 · trackchg-architect-ho2 (lead-designer, session 853fcbfc-75c6-4d94-88e7-97c6d1d942f2) · moved agents drafting → new decisions [lane: new decisions]
 - 2026-12-11T16:17:58-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · recorded the human's relayed answer: yes, show me (held in agent editing from new decisions, then yes, show me) [lane: yes, show me]
 - 2026-12-11T16:18:17-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · moved yes, show me → agent working (by trackchg-architect-ho4) (held in agent editing from yes, show me, then agent working) [lane: agent working]
+- 2026-12-11T16:19:59-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · applied: Written into [[dev-docs/design/review-panel-v2|review panel v2, the decisions of record]] (decision 2 and section 3) and [[dev-docs/design/tracked-mode-proposal|the tracked-mode proposal]], now status accepted with your two changes: Approve turns tracked mode on, key otc_mode: tracked. Seen-hash left out of this release. Commit e8f8755. The build follows (format 2 + panel v2 paired release).; moved to processed [lane: processed]
 
 ## John's comments
 
 Type under the last *John* heading, or answer in chat; drag the card to **revise** when you want the agent to act on what you wrote.
+
+### trackchg-architect-ho4 · 2026-12-11 16:19
+
+Applied: Written into [[dev-docs/design/review-panel-v2|review panel v2, the decisions of record]] (decision 2 and section 3) and [[dev-docs/design/tracked-mode-proposal|the tracked-mode proposal]], now status accepted with your two changes: Approve turns tracked mode on, key otc_mode: tracked. Seen-hash left out of this release. Commit e8f8755. The build follows (format 2 + panel v2 paired release).
 
 ### John
