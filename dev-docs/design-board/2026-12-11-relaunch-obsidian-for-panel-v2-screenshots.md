@@ -1,5 +1,5 @@
 ---
-_human_verdict: new decisions
+_human_verdict: yes, just do it
 title: Relaunch Obsidian for panel v2 screenshots
 type: decision
 kind: decision
@@ -13,19 +13,19 @@ unblocks: the panel v2 screenshot pass, the last gate before the release
 asked_by: trackchg-architect-ho4
 asked_at: "2026-12-11T17:45:20-0500"
 asked_via: chat
-status: open
+status: answered
 applied_at:
 applied_how:
 undo:
-source:
-recorded_where:
+source: chat
+recorded_where: chat, heard by session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0
 relayed_by:
 spawned:
 subject:
 subject_fingerprint:
 presented_hash:
-human_note:
-human_words:
+human_note: "His pick in the AskUserQuestion dialog in trackchg-architect-ho4's tab"
+human_words: Yes, relaunch now (Recommended)
 snooze_until:
 previous_verdict:
 moved_at: "2026-12-11T17:46:19-0500"
@@ -40,7 +40,7 @@ review_marks:
 # Relaunch Obsidian for panel v2 screenshots
 
 > [!todo] Your move · obsidian-track-changes · trackchg-architect-ho4
-> You are looking at a decision from trackchg-architect-ho4. **Your move:** drag it to **yes, show me** to accept the recommendation (yes, relaunch it now) and see the design change as Track Changes suggestions first, or to **yes, just do it** to accept it and let trackchg-architect-ho4 write it plainly and execute at once; or to **no**, **revise proposal**, **revise card**, **later**, **after POC**, **after MVP**, **talk**, or **snoozed**; or answer in chat. **Then:** trackchg-architect-ho4 acts on your answer.
+> You answered **yes, just do it**. trackchg-architect-ho4 picks it up next, writes any design change plainly (citing this card and your words) and executes at once; nothing more for you unless it comes back to returning.
 > Talk to [the agent that wrote this](http://susanbones:5465/herdr-jump#d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · [the seat that holds it now](http://susanbones:5465/herdr-owner#d3976a38-af3f-4b64-a90a-f4f65bb1f3a0)
 
 ## The question
@@ -87,6 +87,10 @@ No design change: an operational step of the build.
 
 ## The human's words
 
+> Yes, relaunch now (Recommended)
+
+(in chat, ~2026-12-11T18:12:51-0500, recorded by d3976a38-af3f-4b64-a90a-f4f65bb1f3a0)
+
 ## Talk to the agent
 
 - [Focus the agent that asked](http://susanbones:5465/herdr-jump#d3976a38-af3f-4b64-a90a-f4f65bb1f3a0)
@@ -98,6 +102,7 @@ One line per edit: when, who (name, role, session), what. Written by the `watchb
 
 - 2026-12-11T17:45:26-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · created the card [lane: agents drafting]
 - 2026-12-11T17:46:19-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · moved agents drafting → new decisions [lane: new decisions]
+- 2026-12-11T18:12:51-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · recorded the human's chat answer: yes, just do it (held in agent editing from new decisions, then yes, just do it) [lane: yes, just do it]
 
 ## John's comments
 
