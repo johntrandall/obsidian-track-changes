@@ -56,7 +56,7 @@ All in chat in trackchg-architect-ho3's tab on 2026-12-11, recorded in [[dev-doc
 
 | Action | Writes (one `vault.process` each, editor saved first) |
 |---|---|
-| Approve | Recounts open work and refuses if any; hashes; writes `otc_approved_by`, `otc_approved_at`, `otc_approved_via`, `otc_approved_hash`, `otc_approved_sha` (the parent commit when known, else omitted), and `otc_mode: tracked`; removes `review` when it is `whole`. All in the same write, so nothing typed between the count and the write is approved unseen. |
+| Approve | Recounts open work and refuses if any; hashes; writes `otc_approved_by`, `otc_approved_at`, `otc_approved_via`, `otc_approved_hash`, `otc_approved_sha` (the parent commit when known, else omitted), and `otc_mode: tracked`; removes `review` (any value, as the agent tool and the earlier plugin do; watchbill sets only `whole`). All in the same write, so nothing typed between the count and the write is approved unseen. |
 | Approve again | As Approve. |
 | Withdraw approval | Removes the `otc_approved_*` keys (and version 1's `approved_*` and an Approve-written `status: accepted`); leaves `otc_mode` as it is; never leaves an empty `---` block; an Undo notice for a few seconds. |
 | The switch on / off | Writes `otc_mode: tracked` / removes `otc_mode`. Never touches `ignore`. |
