@@ -5,9 +5,12 @@
 // vectors in test/fixtures/approval/ pin both implementations to the same
 // bytes. Pure module except `textHash`, which uses WebCrypto.
 //
-// Known divergence: this parser leaves marks inside code blocks alone; the
-// tool's parser does not. A document with CriticMarkup inside a code fence
-// hashes differently on the two sides. Keep marks out of code.
+// Marks inside code (inline backtick spans, ``` and ~~~ fences, indented code
+// blocks) are text here, and in the agent tool from 0.4.4 on, so both sides
+// hash the same; the tool refuses to write a mark into code. The shared cases
+// are the tool's tests/fixtures/format/code-is-text/ (the divergence this
+// comment used to warn of closed 2026-12-11; intake 2026-12-11-a-whole-document-
+// re-approve-after-a-change-keeps).
 
 import { parse, type CriticNode } from "./parser";
 import { countReviewItems } from "./pending";
