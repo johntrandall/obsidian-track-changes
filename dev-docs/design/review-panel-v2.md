@@ -58,7 +58,7 @@ All in chat in trackchg-architect-ho3's tab on 2026-12-11, recorded in [[dev-doc
 |---|---|
 | Approve | Recounts open work and refuses if any; hashes; writes `otc_approved_by`, `otc_approved_at`, `otc_approved_via`, `otc_approved_hash`, `otc_approved_sha` (the parent commit when known, else omitted), and `otc_mode: tracked`; removes `review` (any value, as the agent tool and the earlier plugin do; watchbill sets only `whole`). All in the same write, so nothing typed between the count and the write is approved unseen. |
 | Approve again | As Approve. |
-| Withdraw approval | Removes the `otc_approved_*` keys (and version 1's `approved_*` and an Approve-written `status: accepted`); leaves `otc_mode` as it is; never leaves an empty `---` block; an Undo notice for a few seconds. |
+| Withdraw approval | Removes the `otc_approved_*` keys (and version 1's `approved_*`; `status` is never touched: it is its owner's, see otc format 2 section 4); leaves `otc_mode` as it is; never leaves an empty `---` block; an Undo notice for a few seconds. |
 | The switch on / off | Writes `otc_mode: tracked` / removes `otc_mode`. Never touches `ignore`. |
 | Accept and keep approved | Offered on a suggestion card of an approved note whose text is unchanged since approval (states C and D). In one write: accepts the suggestion and re-stamps the approval with the new fingerprint, `otc_approved_at` now and `otc_approved_via: accept-keep`. Plain Accept on such a note is unchanged and leaves the note "changed since approval". Reject keeps the approval as it is. |
 | A Show switch | Writes `otc_show` on the note only when the note's choice differs from the vault default; removes it when it matches again. |
