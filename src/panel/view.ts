@@ -565,7 +565,7 @@ export class ReviewPanelView extends ItemView {
     // The whole row is the tap target.
     row.addEventListener("click", (e) => {
       if (toggle.toggleEl.contains(e.target as Node)) return;
-      toggle.setValue(!toggle.getValue());
+      toggle.onClick(); // flips and fires onChange, as a click on the knob does
     });
   }
 
@@ -653,7 +653,7 @@ export class ReviewPanelView extends ItemView {
       t.onChange((value) => void this.host.setShows(file, { ...shows, [kind]: value }));
       r.addEventListener("click", (e) => {
         if (t.toggleEl.contains(e.target as Node)) return;
-        t.setValue(!t.getValue());
+        t.onClick(); // flips and fires onChange, as a click on the knob does
       });
     };
     const where = "Saved in this note (otc_show) when it differs from the vault default in the plugin settings. Changes only what the panel lists, never the marks.";

@@ -854,7 +854,7 @@ export default class TrackChangesCriticMarkupPlugin extends Plugin {
       new Notice(r.reason);
       return false;
     }
-    const frag = document.createDocumentFragment();
+    const frag = createFragment();
     frag.appendText(`Approval withdrawn from ${file.basename}. `);
     const undo = frag.createEl("button", { text: "Undo", cls: "tc-notice-undo" });
     undo.setAttr("aria-label", "Put the approval back as it was (who, when, fingerprint). If the text changed since, the note shows as changed since approval.");
