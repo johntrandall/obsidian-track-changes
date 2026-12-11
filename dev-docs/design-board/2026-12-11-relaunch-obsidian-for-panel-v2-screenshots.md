@@ -1,5 +1,5 @@
 ---
-_human_verdict: agents drafting
+_human_verdict: new decisions
 title: Relaunch Obsidian for panel v2 screenshots
 type: decision
 kind: decision
@@ -28,8 +28,8 @@ human_note:
 human_words:
 snooze_until:
 previous_verdict:
-moved_at:
-moved_by:
+moved_at: "2026-12-11T17:46:19-0500"
+moved_by: trackchg-architect-ho4
 working_by:
 waiting_on:
 revisit_when:
@@ -40,29 +40,29 @@ review_marks:
 # Relaunch Obsidian for panel v2 screenshots
 
 > [!todo] Your move · obsidian-track-changes · trackchg-architect-ho4
-> Nothing yet: trackchg-architect-ho4 is still writing this card; it is not in front of you.
+> You are looking at a decision from trackchg-architect-ho4. **Your move:** drag it to **yes, show me** to accept the recommendation (yes, relaunch it now) and see the design change as Track Changes suggestions first, or to **yes, just do it** to accept it and let trackchg-architect-ho4 write it plainly and execute at once; or to **no**, **revise proposal**, **revise card**, **later**, **after POC**, **after MVP**, **talk**, or **snoozed**; or answer in chat. **Then:** trackchg-architect-ho4 acts on your answer.
 > Talk to [the agent that wrote this](http://susanbones:5465/herdr-jump#d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · [the seat that holds it now](http://susanbones:5465/herdr-owner#d3976a38-af3f-4b64-a90a-f4f65bb1f3a0)
 
 ## The question
 
 May the build relaunch Obsidian now to take the panel v2 test-vault screenshots, which also reopens your own vault windows (nothing written to them)?
 
-- **Problem:** [fill in: the problem this solves: why he might want it, in a sentence]
-- **Proposal:** [fill in: what the card proposes, in a sentence: the recommendation as a change]
-- **From:** [fill in: where the question comes from (his words with the time and the channel, a card, a report), with its link; or delete this line when the card cites no source]
+- **Problem:** Obsidian is not running on this Mac, and the panel v2 build cannot take its screenshots without it; opening Obsidian reopens your own vault windows too.
+- **Proposal:** the build opens Obsidian with the project's test-vault script, takes one panel screenshot per mock frame in the throwaway test vault, and closes only that test vault's window.
 
 ## Why this is being asked
 
-**Start here.** [fill in: what this is about, for a reader coming to it cold a month from now, and what waits on the answer; how it arose goes in History]
+**Start here.** The panel v2 build (the redesigned review panel you approved) is done in code and its tests pass. The last gate before release is a screenshot of each panel state in a throwaway test vault, compared by eye against the approved mocks. Obsidian is closed, perhaps on purpose, so the build stopped to ask.
 
 **Terms.**
-- [fill in: every term, id, acronym, seat name and file this card uses, defined before it is used]
+- **Test vault**: a scratch vault in /private/tmp, rebuilt from the repo's fixtures by `scripts/test-vault.sh`; never one of your vaults.
+- **Your vault windows**: Obsidian reopens the windows it had open when it last quit; they are only opened, nothing is written.
 
 ## Design impact
 
-[fill in: for each document, tool or seat the answer changes: its link, what it says or does today, what it will say or do after a yes; or `No design change:` and the reason. A card that proposes or changes a field, switch, flag or setting adds a section here laying each out: its name in bold, then what it is, its values (one bullet each), who reads it, the default]
+No design change: an operational step of the build.
 
-**Binds:** [fill in: the seats whose behaviour changes] · **Your part:** [fill in: what he does after a yes, blocking or queued; or nothing new; when it changes a gate or a field, the steward's records step comes before the landing] · **Does not change:** [fill in: what a reader might assume changes]
+**Binds:** the panel v2 build lead · **Your part:** nothing beyond the answer; quit Obsidian again afterwards if you want it closed · **Does not change:** any of your notes.
 
 ## Unknowns
 
@@ -70,20 +70,20 @@ May the build relaunch Obsidian now to take the panel v2 test-vault screenshots,
 
 ## Options and consequences
 
-- **yes** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
-- **no** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
+- **yes** (recommended): Obsidian opens with your vault windows and the test vault's; the screenshots are taken and the test vault's window closed. Undo: quit Obsidian.
+- **no** (viable): the build waits until you next open Obsidian yourself; the release waits with it.
 
 ## Recommendation
 
-**yes, relaunch it now.** [fill in: the reason, in a sentence or two; what the seat does on a yes]
+**yes, relaunch it now.** Strong: nothing is written to your vaults and it unblocks the release; the only cost is windows appearing on your screen. On a yes the build relaunches it at once.
 
 ## History
 
-[fill in: how the question arose, at most five lines: the human's words verbatim with the time and the channel; earlier rounds; who was consulted]
+2026-12-11, the panel v2 build lead's report: Obsidian not running; it proposed relaunching if no answer came, and the lead designer held it (silence is not a yes).
 
 ## Links
 
-- [fill in: every document that bears on it, each labelled with what it is]
+- [[dev-docs/design/review-panel-v2|review-panel-v2]]: the design whose screenshots these are.
 
 ## The human's words
 
@@ -97,6 +97,7 @@ May the build relaunch Obsidian now to take the panel v2 test-vault screenshots,
 One line per edit: when, who (name, role, session), what. Written by the `watchbill decide` verbs and `watchbill decisions` sweeps; an agent that edits the card by hand adds its own line the same way.
 
 - 2026-12-11T17:45:26-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · created the card [lane: agents drafting]
+- 2026-12-11T17:46:19-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · moved agents drafting → new decisions [lane: new decisions]
 
 ## John's comments
 
