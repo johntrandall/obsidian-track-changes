@@ -45,7 +45,11 @@ out = {"about": (
   "otc_approved_sha); otc_approved_at is the placeholder below, substituted with the real time. open: suggestions "
   "plus unresolved comment threads not anchored on a suggestion (a suggestion with an attached comment is 1); "
   "it equals the plugin's openMarkCount. tracked: hook is the PreToolUse guard's decision for Edit, Write and "
-  "MultiEdit on that note; tidy is the one verb tracked mode refuses."),
+  "MultiEdit on that note; tidy is the one verb tracked mode refuses. Frontmatter (D1-D3): a leading --- is a block "
+  "only when every line up to the next --- is blank, a comment, key:, - item or an indented continuation (---/--- is "
+  "an empty block); otherwise the note has none and a new block goes above the leading rule; a byte order mark "
+  "stays first and is not part of the base text; a CRLF note keeps CRLF in the block written; body_unchanged "
+  "compares bodies without a byte order mark."),
   "otc_format": 2, "approved_at_placeholder": PLACEHOLDER,
   "approve": {}, "withdraw": {}, "migrate": {}, "tracked": {}, "open_count": {}}
 for op in ("approve", "withdraw", "migrate"):
@@ -55,7 +59,7 @@ for op in ("approve", "withdraw", "migrate"):
         tb, ta = raw(b), raw(a)
         e = {"before": b, "after": a, "keys_before": keys(tb), "keys_after": keys(ta),
              "keys_absent": sorted(k for k in keys(tb) if k not in keys(ta)),
-             "body_unchanged": m.split_frontmatter(tb)[2] == m.split_frontmatter(ta)[2], **fp(ta)}
+             "body_unchanged": m.split_frontmatter(tb)[2].lstrip("\ufeff") == m.split_frontmatter(ta)[2].lstrip("\ufeff"), **fp(ta)}
         if op == "approve":
             e["refused"] = tb == ta
             if not e["refused"]:

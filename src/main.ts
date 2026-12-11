@@ -20,7 +20,7 @@ import { OVERVIEW_VIEW_TYPE, PendingOverviewView, type OverviewHost } from "./pa
 import { VaultIndex } from "./vault-index";
 import { describeSummary, ignoreRefusal, totals } from "./pending";
 import { acceptKeepText, approveText, describeApproval, approvalStateSync } from "./approval";
-import { patchFrontmatter, modePatch, restoreLines, showPatch, splitFrontmatter, withdrawText, type Shows } from "./otc-format";
+import { patchFrontmatter, modePatch, restoreLines, showSetPatch, splitFrontmatter, withdrawText, type ShowKind } from "./otc-format";
 import { APPROVAL_DIFF_VIEW_TYPE, ApprovalDiffView } from "./panel/approval-diff";
 import {
   applyEdits,
@@ -589,7 +589,7 @@ export default class TrackChangesCriticMarkupPlugin extends Plugin {
       withdrawApproval: (file) => this.withdrawApproval(file),
       setTrackedMode: (file, on) => this.setTrackedMode(file, on),
       vaultShows: () => ({ resolved: this.settings.panelShowResolved, highlights: this.settings.panelShowHighlights }),
-      setShows: (file, shows) => this.setShows(file, shows),
+      setShow: (file, kind, value) => this.setShow(file, kind, value),
       acceptKeepApproved: (file, edits) => this.acceptKeepApproved(file, edits),
       seeWhatChanged: (file) => void this.openApprovalDiff(file),
       isFileOpen: (file) => this.app.workspace.getLeavesOfType("markdown").some(
@@ -879,10 +879,10 @@ export default class TrackChangesCriticMarkupPlugin extends Plugin {
     else this.announceInPanels(on ? "Agents track changes when editing: on." : "Agents track changes when editing: off.");
   }
 
-  /** The Show switches: write `otc_show` only when the note's choice differs from the vault default; remove it when it matches. */
-  async setShows(file: TFile, shows: Shows): Promise<void> {
+  /** A Show switch: `otc_show` merged against the note's latest choice inside the write; written only when it differs from the vault default. */
+  async setShow(file: TFile, kind: ShowKind | "both", value: boolean): Promise<void> {
     const vaultDefault = { resolved: this.settings.panelShowResolved, highlights: this.settings.panelShowHighlights };
-    await this.processNote(file, (text) => patchFrontmatter(text, showPatch(shows, vaultDefault)));
+    await this.processNote(file, (text) => patchFrontmatter(text, showSetPatch(splitFrontmatter(text).fm, kind, value, vaultDefault)));
   }
 
   /** Accept and keep approved: accept plus re-stamp (otc_approved_via: accept-keep) in one write. */

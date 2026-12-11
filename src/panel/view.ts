@@ -62,7 +62,8 @@ import {
 } from "../resolution";
 import { countReviewItems, ignoredPanelText, readReviewFrontmatter, type ReviewCounts } from "../pending";
 import { approvalBox, approvalStateSync, blockReason, type ApprovalBox, type ApprovalState } from "../approval";
-import { noteModeOf, readShow, splitFrontmatter, type Shows } from "../otc-format";
+import { noteModeOf, readShow, splitFrontmatter, type ShowKind, type Shows } from "../otc-format";
+import { FocusIntent } from "./focus-intent";
 
 export const REVIEW_VIEW_TYPE = "tc-review-panel";
 
@@ -124,8 +125,12 @@ export interface PanelHost {
   setTrackedMode(file: TFile, on: boolean): Promise<void>;
   /** The vault default for the Show switches (plugin settings). */
   vaultShows(): Shows;
-  /** Save the note's own Show choice (`otc_show`, only when it differs from the vault default). */
-  setShows(file: TFile, shows: Shows): Promise<void>;
+  /**
+   * Set one Show switch (or both, with `kind` "both") on the note's latest
+   * choice, read inside the write, so quick toggles all stick; `otc_show` is
+   * written only when the result differs from the vault default.
+   */
+  setShow(file: TFile, kind: ShowKind | "both", value: boolean): Promise<void>;
   /** Accept a suggestion and re-stamp the approval in one write (approved, unchanged notes only). */
   acceptKeepApproved(file: TFile, edits: SourceEdit[]): Promise<boolean>;
   /** Open the read-only diff of the base text against the approved base text. */
@@ -146,8 +151,8 @@ export class ReviewPanelView extends ItemView {
   private liveEl: HTMLElement | null = null;
   // After a panel Accept/Reject: focus the card now at this position.
   private focusCardIndex: number | null = null;
-  // After a panel Approve: focus Withdraw once the box re-renders.
-  private focusWithdraw = false;
+  // After a panel Approve: focus Withdraw in the first render that shows it.
+  private focusWithdraw = new FocusIntent();
   // A metadata or settings change asks for a rebuild even with the text unchanged.
   private forceNext = false;
   // Bumped on every refresh() entry. Lets an in-flight refresh detect that a
@@ -416,10 +421,8 @@ export class ReviewPanelView extends ItemView {
 
   /** After a panel Accept/Reject or Approve, put focus where the user expects it. */
   private restoreFocus(): void {
-    if (this.focusWithdraw) {
-      this.focusWithdraw = false;
-      this.contentEl.querySelector<HTMLElement>(".tc-withdraw")?.focus();
-    }
+    const withdraw = this.contentEl.querySelector<HTMLElement>(".tc-withdraw");
+    if (this.focusWithdraw.take(withdraw !== null)) withdraw?.focus();
     if (this.focusCardIndex !== null) {
       const cards = Array.from(this.contentEl.querySelectorAll<HTMLElement>(".tc-card-list > .tc-card"));
       const idx = Math.min(this.focusCardIndex, cards.length - 1);
@@ -496,11 +499,19 @@ export class ReviewPanelView extends ItemView {
           this.jumpToFirstBlocker();
           return;
         }
+        // Armed before the write: the write's own refresh may render the
+        // approved state before this promise settles.
+        this.focusWithdraw.arm();
         void this.host.approveDocument(file).then((ok) => {
-          if (!ok) return;
-          this.focusWithdraw = true;
-          this.forceNext = true;
-          this.rerender();
+          if (!ok) {
+            this.focusWithdraw.cancel();
+            return;
+          }
+          this.restoreFocus();
+          if (this.focusWithdraw.armed) {
+            this.forceNext = true;
+            this.rerender();
+          }
         });
       });
       if (box.seeWhatChanged) {
@@ -650,7 +661,7 @@ export class ReviewPanelView extends ItemView {
       const t = new ToggleComponent(r);
       t.setValue(on);
       t.toggleEl.setAttr("aria-label", tip);
-      t.onChange((value) => void this.host.setShows(file, { ...shows, [kind]: value }));
+      t.onChange((value) => void this.host.setShow(file, kind, value));
       r.addEventListener("click", (e) => {
         if (t.toggleEl.contains(e.target as Node)) return;
         t.onClick(); // flips and fires onChange, as a click on the knob does
@@ -669,7 +680,7 @@ export class ReviewPanelView extends ItemView {
     line.createSpan({ text: `Hidden: ${hidden.join(" · ")}` });
     const show = line.createEl("button", { cls: "tc-btn-small tc-hidden-show", text: "Show" });
     show.setAttr("aria-label", "Turn both Show switches on for this note: list the resolved comments and the highlights.");
-    show.addEventListener("click", () => void this.host.setShows(file, { resolved: true, highlights: true }));
+    show.addEventListener("click", () => void this.host.setShow(file, "both", true));
   }
 
   private renderThreadCard(

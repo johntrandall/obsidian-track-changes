@@ -34,7 +34,59 @@ export const MODE_KEY = "otc_mode";
 export const MODE_KEY_V1 = "track_changes";
 export const SHOW_KEY = "otc_show";
 
-export const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+/**
+ * Frontmatter (otc format 2, the tool's `frontmatter_span`, 5af1131; the
+ * panel's cold verifier D1-D3): a block only when the note's first line
+ * (after an optional byte order mark) is exactly `---` and every line up to
+ * the next `---` line is YAML-ish: blank, a comment, a `key:` line, a
+ * `- item`, or an indented continuation. `---` then `---` is an empty block.
+ * Any other line means no frontmatter: the leading `---` is a horizontal
+ * rule, and a later `---` is never its closing fence.
+ */
+const FM_LINE_OK = /^(?:[ \t]*(?:#[\s\S]*)?|[^\s#:-][^:]*:(?:[ \t][\s\S]*)?|[ \t]*-(?:[ \t][\s\S]*)?|[ \t]+\S[\s\S]*)$/;
+export const BOM = "﻿";
+
+export interface FrontmatterSpan {
+  /** 1 when a byte order mark precedes the block, else 0. */
+  bom: number;
+  /** The block's text, without its fences and the line break before the closing fence. */
+  contentStart: number;
+  contentEnd: number;
+  /** After the closing fence's line break. */
+  end: number;
+  /** The opening fence's line break. */
+  eol: "\n" | "\r\n";
+}
+
+export function frontmatterSpan(text: string): FrontmatterSpan | null {
+  const off = text.startsWith(BOM) ? 1 : 0;
+  const m = /^---(\r?\n)/.exec(text.slice(off));
+  if (!m) return null;
+  const cs = off + m[0].length;
+  let pos = cs;
+  for (;;) {
+    const nl = text.indexOf("\n", pos);
+    const le = nl === -1 ? text.length : nl;
+    let line = text.slice(pos, le);
+    if (line.endsWith("\r")) line = line.slice(0, -1);
+    if (/^---[ \t]*$/.test(line)) {
+      let ce = cs;
+      if (pos > cs) {
+        ce = pos - 1;
+        if (ce > cs && text[ce - 1] === "\r") ce--;
+      }
+      return { bom: off, contentStart: cs, contentEnd: ce, end: nl === -1 ? text.length : nl + 1, eol: m[1] as "\n" | "\r\n" };
+    }
+    if (!FM_LINE_OK.test(line) || nl === -1) return null;
+    pos = nl + 1;
+  }
+}
+
+/** The note's line break: \r\n when its first line break is one, else \n. */
+export function textEol(text: string): "\n" | "\r\n" {
+  const nl = text.indexOf("\n");
+  return nl > 0 && text[nl - 1] === "\r" ? "\r\n" : "\n";
+}
 
 /** A list item or an indented line: part of the key above it. */
 const CONTINUATION_RE = /^[ \t]*-[ \t]|^[ \t]+\S/;
@@ -82,9 +134,11 @@ export function parseFrontmatter(block: string): Frontmatter {
 }
 
 export function splitFrontmatter(text: string): SplitNote {
-  const m = FRONTMATTER_RE.exec(text);
-  if (!m) return { block: "", fm: {}, body: text, had: false };
-  return { block: m[1], fm: parseFrontmatter(m[1]), body: text.slice(m[0].length), had: true };
+  const f = frontmatterSpan(text);
+  if (!f) return { block: "", fm: {}, body: text, had: false };
+  const block = text.slice(f.contentStart, f.contentEnd);
+  // A byte order mark before the block is in neither the block nor the body.
+  return { block, fm: parseFrontmatter(block), body: text.slice(f.end), had: true };
 }
 
 /** A value by its version 1 name: the version 2 key's value when present, else the version 1 key's. */
@@ -119,9 +173,15 @@ export type Patch = Array<[string, string | string[] | null]>;
  * rewritten with LF line endings; the body is untouched.
  */
 export function patchFrontmatter(text: string, patch: Patch): string {
-  const { block, fm, body, had } = splitFrontmatter(text);
+  const f = frontmatterSpan(text);
+  const fm = f ? parseFrontmatter(text.slice(f.contentStart, f.contentEnd)) : {};
   // No key is written to a note that did not need it: removing keys it lacks is a no-op.
   if (patch.every(([k, v]) => v === null && !(k in fm))) return text;
+  const bom = text.startsWith(BOM) ? BOM : "";
+  const had = f !== null;
+  const block = f ? text.slice(f.contentStart, f.contentEnd) : "";
+  const body = f ? text.slice(f.end) : text.slice(bom.length);
+  const eol = f ? f.eol : textEol(text);
   const keys = new Set(patch.map(([k]) => k));
   const lines = block ? block.replace(/\r\n/g, "\n").split("\n") : [];
   let out: string[] = [];
@@ -149,8 +209,9 @@ export function patchFrontmatter(text: string, patch: Patch): string {
     }
   }
   if (!had) out = out.filter((l) => l.trim() !== "");
-  if (out.every((l) => l.trim() === "")) return body;
-  return "---\n" + out.join("\n") + "\n---\n" + body;
+  // Never leave an empty block (keep one the note already had empty).
+  if (out.every((l) => l.trim() === "")) return had && !block.trim() ? text : bom + body;
+  return bom + "---" + eol + out.join(eol) + eol + "---" + eol + body;
 }
 
 // ---- reading ----
@@ -288,7 +349,7 @@ export function approvalPatch(fm: Frontmatter, a: { by: string; at: string; via:
   const mode = noteModeOf(fm);
   if (mode.value === null || mode.known === "tracked") {
     merge(patch, MODE_KEY, "tracked");
-    if (MODE_KEY_V1 in fm) merge(patch, MODE_KEY_V1, null);
+    if (v1ModeIsTracked(fm)) merge(patch, MODE_KEY_V1, null);
   }
   merge(patch, "otc_approved_whole_sha", null);
   merge(patch, "otc_amended", null);
@@ -336,7 +397,7 @@ export function linesOfKeys(block: string, keys: Set<string>): string[] {
  */
 export function restoreLines(text: string, lines: string[]): string {
   if (lines.length === 0) return text;
-  const { block, fm, body, had } = splitFrontmatter(text);
+  const { fm } = splitFrontmatter(text);
   const keep: string[] = [];
   let taking = false;
   for (const line of lines) {
@@ -345,8 +406,13 @@ export function restoreLines(text: string, lines: string[]): string {
     if (taking) keep.push(line);
   }
   if (keep.length === 0) return text;
-  const existing = had && block ? block.replace(/\r\n/g, "\n").split("\n") : [];
-  return "---\n" + [...existing, ...keep].join("\n") + "\n---\n" + body;
+  const f = frontmatterSpan(text);
+  const bom = text.startsWith(BOM) ? BOM : "";
+  const eol = f ? f.eol : textEol(text);
+  const block = f ? text.slice(f.contentStart, f.contentEnd) : "";
+  const existing = block ? block.replace(/\r\n/g, "\n").split("\n") : [];
+  const body = f ? text.slice(f.end) : text.slice(bom.length);
+  return bom + "---" + eol + [...existing, ...keep].join(eol) + eol + "---" + eol + body;
 }
 
 /**
@@ -359,9 +425,18 @@ export function modePatch(fm: Frontmatter, on: boolean): Patch | null {
   const mode = noteModeOf(fm);
   if (mode.known === "ignore" || mode.unknown) return null;
   const patch: Patch = [];
-  if (MODE_KEY_V1 in fm) patch.push([MODE_KEY_V1, null]);
+  // Version 1's `track_changes: tracked` goes with the switch; any other
+  // version 1 value (`ignore` above all) is left alone, even when otc_mode
+  // is present and wins (cold verifier D4).
+  if (v1ModeIsTracked(fm)) patch.push([MODE_KEY_V1, null]);
   patch.push([MODE_KEY, on ? "tracked" : null]);
   return patch;
+}
+
+/** True when version 1's `track_changes` says `tracked` (any case): the only version 1 mode a write may remove. */
+function v1ModeIsTracked(fm: Frontmatter): boolean {
+  const v = fm[MODE_KEY_V1];
+  return typeof v === "string" && v.trim().toLowerCase() === "tracked";
 }
 
 /** The Show switches: `otc_show` written only when the note's choice differs from the vault default, removed when it matches. */
@@ -373,4 +448,15 @@ export function showPatch(shows: Shows, vaultDefault: Shows): Patch {
   if (shows.resolved) items.push("resolved");
   if (shows.highlights) items.push("highlights");
   return [[SHOW_KEY, items]];
+}
+
+/**
+ * One Show switch flipped on the note's latest choice (its `otc_show`, else
+ * the vault default), as the patch to write: read inside the write, so two
+ * quick toggles both stick (cold verifier D7). `kind` "both" sets both.
+ */
+export function showSetPatch(fm: Frontmatter, kind: ShowKind | "both", value: boolean, vaultDefault: Shows): Patch {
+  const current = readShow(fm) ?? vaultDefault;
+  const next: Shows = kind === "both" ? { resolved: value, highlights: value } : { ...current, [kind]: value };
+  return showPatch(next, vaultDefault);
 }

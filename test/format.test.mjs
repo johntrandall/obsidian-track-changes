@@ -64,8 +64,10 @@ const PLACEHOLDER = f2.approved_at_placeholder;
 function keysOf(text) {
   return splitFrontmatter(text).fm;
 }
+// The body without a leading byte order mark: with no frontmatter the mark leads the body before
+// a new block is written above it, and after it, ahead of the block.
 function bodyOf(text) {
-  return splitFrontmatter(text).body;
+  return splitFrontmatter(text).body.replace(/^\uFEFF/, "");
 }
 function checkCounts(text, exp) {
   assert.equal(textHashSync(baseText(text)), exp.base_hash, "base_hash");
@@ -112,7 +114,8 @@ for (const [name, exp] of Object.entries(f2.withdraw)) {
     const keys = Object.fromEntries(Object.entries(keysOf(out)).filter(([k]) => family.test(k)));
     assert.deepEqual(keys, exp.keys_after);
     if (exp.body_unchanged) assert.equal(bodyOf(out), bodyOf(before));
-    assert.ok(!/^---\n---/.test(out), "no empty frontmatter block");
+    // Withdraw never leaves an empty block (an empty block the note already had stays).
+    if (!/^\uFEFF?---\r?\n---/.test(before)) assert.ok(!/^\uFEFF?---\r?\n---/.test(out), "no empty frontmatter block");
     assert.equal(out, after);
   });
 }

@@ -17,7 +17,7 @@ import { countReviewItems } from "./pending";
 import { applyEdits, rebaseEdits, type SourceEdit } from "./operations";
 import { sha256Hex } from "./sha256";
 import {
-  FRONTMATTER_RE,
+  BOM,
   approvalPatch,
   noteModeOf,
   patchFrontmatter,
@@ -26,10 +26,14 @@ import {
 } from "./otc-format";
 const STATUS_LINE_RE = /\b(Status|Approved|approved|Accepted)\b/;
 
-/** Body after the frontmatter block, or the whole text when there is none. */
+/**
+ * Body after the frontmatter block, or the whole text when there is none
+ * (otc format 2's rule: `frontmatterSpan`); a leading byte order mark is not
+ * text, so it is dropped either way.
+ */
 export function stripFrontmatter(text: string): string {
-  const m = FRONTMATTER_RE.exec(text);
-  return m ? text.slice(m[0].length) : text;
+  const body = splitFrontmatter(text).body;
+  return body.startsWith(BOM) ? body.slice(1) : body;
 }
 
 /**
