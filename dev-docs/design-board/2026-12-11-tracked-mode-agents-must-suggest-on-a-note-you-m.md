@@ -1,5 +1,5 @@
 ---
-_human_verdict: agents drafting
+_human_verdict: new decisions
 title: "Tracked mode: agents must suggest on a note you mark"
 type: decision
 kind: decision
@@ -28,8 +28,8 @@ human_note:
 human_words:
 snooze_until:
 previous_verdict:
-moved_at:
-moved_by:
+moved_at: "2026-12-11T12:14:23-0500"
+moved_by: trackchg-architect-ho2
 working_by:
 waiting_on:
 revisit_when:
@@ -40,29 +40,31 @@ review_marks:
 # Tracked mode: agents must suggest on a note you mark
 
 > [!todo] Your move · obsidian-track-changes · trackchg-architect-ho2
-> Nothing yet: trackchg-architect-ho2 is still writing this card; it is not in front of you.
+> You are looking at a decision from trackchg-architect-ho2. **Your move:** drag it to **yes, show me** to accept the recommendation (Yes, with a seen-hash recorded when tracking is switched on, and an Approve checkbox to switch tracking on, default off.) and see the design change as Track Changes suggestions first, or to **yes, just do it** to accept it and let trackchg-architect-ho2 write it plainly and execute at once; or to **no**, **revise proposal**, **revise card**, **later**, **after POC**, **after MVP**, **talk**, or **snoozed**; or answer in chat. **Then:** trackchg-architect-ho2 acts on your answer.
 > Talk to [the agent that wrote this](http://susanbones:5465/herdr-jump#853fcbfc-75c6-4d94-88e7-97c6d1d942f2) · [the seat that holds it now](http://susanbones:5465/herdr-owner#853fcbfc-75c6-4d94-88e7-97c6d1d942f2)
 
 ## The question
 
 Build tracked mode as proposed: a per-note switch track_changes: free or tracked (beside the existing ignore), set from the Obsidian panel, where tracked makes every agent edit a Track Changes suggestion, kept separate from Approve?
 
-- **Problem:** [fill in: the problem this solves: why he might want it, in a sentence]
-- **Proposal:** [fill in: what the card proposes, in a sentence: the recommendation as a change]
-- **From:** [fill in: where the question comes from (his words with the time and the channel, a card, a report), with its link; or delete this line when the card cites no source]
+- **Problem:** today any agent may rewrite a note directly, so changes you never saw can land in a note you have already read; the only switch you have is Approve, which records your verdict but does not stop agents.
+- **Proposal:** a per-note `track_changes: free | tracked` (beside `ignore`), toggled from the review panel; under `tracked` the agent tool refuses direct edits and a Claude Code hook blocks Edit/Write on that note, so every agent change arrives as a suggestion; `drift` reports any write that slipped past; Approve stays a separate record.
+- **From:** your words of 2026-12-11 ~11:45 in the historian's terminal, relayed verbatim by obsidian-track-changes-41: "I need to be able to mark a document as I've seen this and any future edits should go through track changes. … agents can edit freely versus agents should have to go through track changes. It should be toggleable. And this is different than just marking the document as approved. That should be a separate toggle…"; design: [[dev-docs/design/tracked-mode-proposal|the tracked-mode proposal, with four diagrams]].
 
 ## Why this is being asked
 
-**Start here.** [fill in: what this is about, for a reader coming to it cold a month from now, and what waits on the answer; how it arose goes in History]
+**Start here.** You asked for a switch that makes agents go through Track Changes on a note, separate from approving it. The full design, its terms and four rendered diagrams are in [[dev-docs/design/tracked-mode-proposal|the tracked-mode proposal, with four diagrams]]; this card asks whether to build it, and settles two small choices.
 
 **Terms.**
-- [fill in: every term, id, acronym, seat name and file this card uses, defined before it is used]
+- **Tracked / free:** the two values of the per-note mode; free is today's behaviour.
+- **Seen-hash:** a fingerprint of the note's text taken when you switch tracking on, so later changes are measurable before you approve.
+- **Hook:** a Claude Code check that runs before an agent's edit and can refuse it.
 
 ## Design impact
 
-[fill in: for each document, tool or seat the answer changes: its link, what it says or does today, what it will say or do after a yes; or `No design change:` and the reason. A card that proposes or changes a field, switch, flag or setting adds a section here laying each out: its name in bold, then what it is, its values (one bullet each), who reads it, the default]
+The agent tool gains the refusal, the hook and the `drift` check; the plugin gains a toggle and one header line. Details in [[dev-docs/design/tracked-mode-proposal|the tracked-mode proposal, with four diagrams]], sections 2 to 6.
 
-**Binds:** [fill in: the seats whose behaviour changes] · **Your part:** [fill in: what he does after a yes, blocking or queued; or nothing new; when it changes a gate or a field, the steward's records step comes before the landing] · **Does not change:** [fill in: what a reader might assume changes]
+**Binds:** every agent using the agent tool or Claude Code with its plugin. · **Your part:** flip the toggle on the notes you want protected. · **Does not change:** approval, the ignore marker, notes you never switch.
 
 ## Unknowns
 
@@ -70,20 +72,20 @@ Build tracked mode as proposed: a per-note switch track_changes: free or tracked
 
 ## Options and consequences
 
-- **yes** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
-- **no** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
+- **yes** (recommended): built in the agent tool and the plugin, with the seen-hash and an Approve checkbox (default off); shipped under auto release after tests and a test-vault check.
+- **no** (viable): agents keep editing freely; you rely on reading diffs and on Approve's drift warning.
 
 ## Recommendation
 
-**Yes, with a seen-hash recorded when tracking is switched on, and an Approve checkbox to switch tracking on, default off..** [fill in: the reason, in a sentence or two; what the seat does on a yes]
+**Yes, with a seen-hash recorded when tracking is switched on, and an Approve checkbox to switch tracking on, default off..** It is the switch you described, kept apart from approval, and enforcement lives where agent writes already go. Note its limit: the hook binds Claude Code sessions with the agent plugin, not other tools or your own editors.
 
 ## History
 
-[fill in: how the question arose, at most five lines: the human's words verbatim with the time and the channel; earlier rounds; who was consulted]
+2026-12-11 ~11:45, your words above; the historian drafted the proposal (c24ccaf) and handed it to the lead designer to put to you.
 
 ## Links
 
-- [fill in: every document that bears on it, each labelled with what it is]
+- [[dev-docs/design/tracked-mode-proposal|the tracked-mode proposal, with four diagrams]]
 
 ## The human's words
 
@@ -97,6 +99,7 @@ Build tracked mode as proposed: a per-note switch track_changes: free or tracked
 One line per edit: when, who (name, role, session), what. Written by the `watchbill decide` verbs and `watchbill decisions` sweeps; an agent that edits the card by hand adds its own line the same way.
 
 - 2026-12-11T12:13:13-0500 · trackchg-architect-ho2 (lead-designer, session 853fcbfc-75c6-4d94-88e7-97c6d1d942f2) · created the card [lane: agents drafting]
+- 2026-12-11T12:14:23-0500 · trackchg-architect-ho2 (lead-designer, session 853fcbfc-75c6-4d94-88e7-97c6d1d942f2) · moved agents drafting → new decisions [lane: new decisions]
 
 ## John's comments
 
