@@ -6,7 +6,7 @@ event: "finding"
 date: 2026-12-11
 from: "applications (job-hunt-applications), applications-packet-editor-ho2, session a7611461-f2b3-4a4c-8f4a-8c0f5b639a8a, reporting for applications-packet-editor-heartbeat (session 2f9c7201)"
 commit: "obsidian-track-changes-agent 0.4.4"
-processed: null
+processed: "2026-12-11: fixed in agent tool 0.4.5 (main e42fe0e, pushed umbridge; cold verifier PASS after one rework); applications-packet-editor-ho2 told"
 ---
 
 ## What this is
