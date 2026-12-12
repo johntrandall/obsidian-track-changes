@@ -43,7 +43,7 @@ review_marks:
 # Where See what changed gets the approved text
 
 > [!todo] Your move · obsidian-track-changes · trackchg-architect-ho4
-> You are looking at a decision from trackchg-architect-ho4. **Your move:** drag it to **yes, show me** to accept the recommendation (snapshot then git) and see the design change as Track Changes suggestions first, or to **yes, just do it** to accept it and let trackchg-architect-ho4 write it plainly and execute at once; or to **no**, **revise proposal**, **revise card**, **later**, **after POC**, **after MVP**, **talk**, or **snoozed**; or answer in chat. **Then:** trackchg-architect-ho4 acts on your answer.
+> You answered **later**. trackchg-architect-ho4 picks it up next; nothing more for you unless it comes back to returning.
 > Talk to [the agent that wrote this](http://susanbones:5465/herdr-jump#d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · [the seat that holds it now](http://susanbones:5465/herdr-owner#d3976a38-af3f-4b64-a90a-f4f65bb1f3a0)
 
 ## The question
@@ -107,6 +107,7 @@ One line per edit: when, who (name, role, session), what. Written by the `watchb
 
 - 2026-12-11T16:20:31-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · created the card [lane: agents drafting]
 - 2026-12-11T16:21:13-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · moved agents drafting → new decisions [lane: new decisions]
+- 2026-12-11T19:00:42-0500 · board-daemon (board-daemon, session unknown) · (in ad11bd5, logged after his quiet period) committed the human's own change as seen: verdict new decisions → later
 
 ## John's comments
 
