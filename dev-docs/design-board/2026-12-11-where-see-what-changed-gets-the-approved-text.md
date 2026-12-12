@@ -1,17 +1,20 @@
 ---
-_human_verdict: new decisions
+_human_verdict: later
 title: Where See what changed gets the approved text
 type: decision
 kind: decision
 attention_weight: quick
 asks:
 system: obsidian-track-changes
-question: "Keep a snapshot of the approved text in the plugin's own folder at each Approve, with git as the fallback, so See what changed works on the iPad?"
-options: ["snapshot then git", "git only", "snapshot only"]
+question: Keep a snapshot of the approved text in the plugin's own folder at each Approve, with git as the fallback, so See what changed works on the iPad?
+options:
+  - snapshot then git
+  - git only
+  - snapshot only
 recommendation: snapshot then git
 unblocks: the See what changed diff in the review panel v2 release
 asked_by: trackchg-architect-ho4
-asked_at: "2026-12-11T16:20:27-0500"
+asked_at: 2026-12-11T16:20:27-0500
 asked_via: chat
 status: open
 applied_at:
@@ -22,13 +25,13 @@ recorded_where:
 relayed_by:
 spawned:
 subject: dev-docs/design/review-panel-v2.md
-subject_fingerprint: "sha256:d74a16133d60aca0"
+subject_fingerprint: sha256:d74a16133d60aca0
 presented_hash:
 human_note:
 human_words:
 snooze_until:
 previous_verdict:
-moved_at: "2026-12-11T16:21:13-0500"
+moved_at: 2026-12-11T16:21:13-0500
 moved_by: trackchg-architect-ho4
 working_by:
 waiting_on:
