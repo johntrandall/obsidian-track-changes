@@ -1,5 +1,5 @@
 ---
-_human_verdict: yes, just do it
+_human_verdict: agent working
 title: Relaunch Obsidian for panel v2 screenshots
 type: decision
 kind: decision
@@ -27,10 +27,10 @@ presented_hash:
 human_note: "His pick in the AskUserQuestion dialog in trackchg-architect-ho4's tab"
 human_words: Yes, relaunch now (Recommended)
 snooze_until:
-previous_verdict:
-moved_at: "2026-12-11T17:46:19-0500"
+previous_verdict: yes, just do it
+moved_at: "2026-12-17T17:33:47-0500"
 moved_by: trackchg-architect-ho4
-working_by:
+working_by: trackchg-architect-ho4
 waiting_on:
 revisit_when:
 revisit_of:
@@ -40,7 +40,7 @@ review_marks:
 # Relaunch Obsidian for panel v2 screenshots
 
 > [!todo] Your move · obsidian-track-changes · trackchg-architect-ho4
-> You answered **yes, just do it**. trackchg-architect-ho4 picks it up next, writes any design change plainly (citing this card and your words) and executes at once; nothing more for you unless it comes back to returning.
+> Nothing for you: trackchg-architect-ho4 is working on it now.
 > Talk to [the agent that wrote this](http://susanbones:5465/herdr-jump#d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · [the seat that holds it now](http://susanbones:5465/herdr-owner#d3976a38-af3f-4b64-a90a-f4f65bb1f3a0)
 
 ## The question
@@ -103,6 +103,7 @@ One line per edit: when, who (name, role, session), what. Written by the `watchb
 - 2026-12-11T17:45:26-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · created the card [lane: agents drafting]
 - 2026-12-11T17:46:19-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · moved agents drafting → new decisions [lane: new decisions]
 - 2026-12-11T18:12:51-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · recorded the human's chat answer: yes, just do it (held in agent editing from new decisions, then yes, just do it) [lane: yes, just do it]
+- 2026-12-17T17:33:47-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · moved yes, just do it → agent working (by trackchg-architect-ho4) (held in agent editing from yes, just do it, then agent working) [lane: agent working]
 
 ## John's comments
 
