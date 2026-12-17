@@ -1,5 +1,5 @@
 ---
-_human_verdict: new decisions
+_human_verdict: yes, just do it
 title: No Approve button on an ignored note
 type: decision
 kind: decision
@@ -7,11 +7,15 @@ attention_weight: quick
 asks:
 system: obsidian-track-changes
 question: "On a note marked track_changes: ignore, should the review panel show no Approve button (ho4's default, as built)?"
-options: ["yes", "no Approve on ignored notes", "no", "show Approve there too"]
+options:
+  - yes
+  - no Approve on ignored notes
+  - no
+  - show Approve there too
 recommendation: yes, no Approve on ignored notes
 unblocks: nothing blocks; confirms what panel v2 ships
 asked_by: trackchg-architect-ho5
-asked_at: "2026-12-17T17:41:37-0500"
+asked_at: 2026-12-17T17:41:37-0500
 asked_via: board
 status: open
 applied_at:
@@ -28,7 +32,7 @@ human_note:
 human_words:
 snooze_until:
 previous_verdict:
-moved_at: "2026-12-17T17:44:30-0500"
+moved_at: 2026-12-17T17:44:30-0500
 moved_by: trackchg-architect-ho5
 working_by:
 waiting_on:
