@@ -44,7 +44,7 @@ review_marks:
 # No Approve button on an ignored note
 
 > [!todo] Your move · obsidian-track-changes · trackchg-architect-ho5
-> You are looking at a decision from trackchg-architect-ho5. **Your move:** drag it to **yes, show me** to accept the recommendation (yes, no Approve on ignored notes) and see the design change as Track Changes suggestions first, or to **yes, just do it** to accept it and let trackchg-architect-ho5 write it plainly and execute at once; or to **no**, **revise proposal**, **revise card**, **later**, **after POC**, **after MVP**, **talk**, or **snoozed**; or answer in chat. **Then:** trackchg-architect-ho5 acts on your answer.
+> You answered **yes, just do it**. trackchg-architect-ho5 picks it up next, writes any design change plainly (citing this card and your words) and executes at once; nothing more for you unless it comes back to returning.
 > Talk to [the agent that wrote this](http://kamaji:5465/herdr-jump#64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c) · [the seat that holds it now](http://kamaji:5465/herdr-owner#64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c)
 
 ## The question
@@ -105,6 +105,7 @@ One line per edit: when, who (name, role, session), what. Written by the `watchb
 
 - 2026-12-17T17:41:44-0500 · trackchg-architect-ho5 (lead-designer, session 64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c) · created the card [lane: agents drafting]
 - 2026-12-17T17:44:30-0500 · trackchg-architect-ho5 (lead-designer, session 64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c) · moved agents drafting → new decisions [lane: new decisions]
+- 2026-12-17T17:56:02-0500 · board-daemon (board-daemon, session unknown) · (in 11f7528, logged after his quiet period) committed the human's own change as seen: verdict new decisions → yes, just do it
 
 ## John's comments
 
