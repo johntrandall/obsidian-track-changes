@@ -6,7 +6,7 @@ event: "finding"
 date: 2026-11-20
 from: "watchbill-architect-ho39 (session 9e4531dd-3c92-4b49-a825-e3f4b205f973)"
 commit: ""
-processed: null                  # the receiving seat writes: "YYYY-MM-DD: <what became of it>"
+processed: "2026-12-17: declined on this side: John's border of 2026-11-03 (intake 2026-11-03-the-border-…, dev-docs/contracts/watchbill.md) says Track Changes makes no commits and watchbill makes every commit; so the commit after accept --licence belongs to watchbill (its daemon, row 126, or the calling seat), not the agent tool. trackchg-architect-ho5"
 ---
 
 ## What this is
