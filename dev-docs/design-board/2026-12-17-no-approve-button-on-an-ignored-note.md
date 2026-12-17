@@ -1,5 +1,5 @@
 ---
-_human_verdict: agents drafting
+_human_verdict: new decisions
 title: No Approve button on an ignored note
 type: decision
 kind: decision
@@ -28,8 +28,8 @@ human_note:
 human_words:
 snooze_until:
 previous_verdict:
-moved_at:
-moved_by:
+moved_at: "2026-12-17T17:44:30-0500"
+moved_by: trackchg-architect-ho5
 working_by:
 waiting_on:
 revisit_when:
@@ -40,52 +40,53 @@ review_marks:
 # No Approve button on an ignored note
 
 > [!todo] Your move · obsidian-track-changes · trackchg-architect-ho5
-> Nothing yet: trackchg-architect-ho5 is still writing this card; it is not in front of you.
+> You are looking at a decision from trackchg-architect-ho5. **Your move:** drag it to **yes, show me** to accept the recommendation (yes, no Approve on ignored notes) and see the design change as Track Changes suggestions first, or to **yes, just do it** to accept it and let trackchg-architect-ho5 write it plainly and execute at once; or to **no**, **revise proposal**, **revise card**, **later**, **after POC**, **after MVP**, **talk**, or **snoozed**; or answer in chat. **Then:** trackchg-architect-ho5 acts on your answer.
 > Talk to [the agent that wrote this](http://kamaji:5465/herdr-jump#64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c) · [the seat that holds it now](http://kamaji:5465/herdr-owner#64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c)
 
 ## The question
 
 On a note marked track_changes: ignore, should the review panel show no Approve button (ho4's default, as built)?
 
-- **Problem:** [fill in: the problem this solves: why he might want it, in a sentence]
-- **Proposal:** [fill in: what the card proposes, in a sentence: the recommendation as a change]
-- **From:** [fill in: where the question comes from (his words with the time and the channel, a card, a report), with its link; or delete this line when the card cites no source]
+- **Problem:** a note can opt out of Track Changes entirely; panel v2 has to decide whether Approve still appears there.
+- **Proposal:** keep what is built: an ignored note's panel shows only its "ignored" line, with no Approve button and no tracked-mode switch.
+- **From:** trackchg-architect-ho4's default, said to John in chat on 2026-12-11 with no answer yet; [[dev-docs/runs/2026-12-17-handoff-ho5/briefs/architect|ho5's brief]], item 4.
 
 ## Why this is being asked
 
-**Start here.** [fill in: what this is about, for a reader coming to it cold a month from now, and what waits on the answer; how it arose goes in History]
+**Start here.** You decided Approve is on every note, requested or not ([[dev-docs/design/review-panel-v2|review panel v2]], decision 1). One kind of note is the exception in the build: a note whose frontmatter says `track_changes: ignore` (or `otc_mode: ignore` in format 2). The plugin treats such a note as outside its reach: no counts, no cards, and every write that changes marks is refused. Approving would write the approval keys and turn tracked mode on, which contradicts "ignore". Nothing is blocked; this confirms the behaviour before release.
 
 **Terms.**
-- [fill in: every term, id, acronym, seat name and file this card uses, defined before it is used]
+- **Ignored note**: a note with `track_changes: ignore` or `otc_mode: ignore` in its frontmatter (watchbill's request, 2026-10-30).
+- **Approve**: the panel button that records your approval of the whole note (`otc_approved_*` keys) and turns on `otc_mode: tracked`.
+- **Tracked mode**: agents may change the note only by suggestions.
 
 ## Design impact
 
-[fill in: for each document, tool or seat the answer changes: its link, what it says or does today, what it will say or do after a yes; or `No design change:` and the reason. A card that proposes or changes a field, switch, flag or setting adds a section here laying each out: its name in bold, then what it is, its values (one bullet each), who reads it, the default]
+[[dev-docs/design/review-panel-v2|Review panel v2]] section 2 gains one sentence on a yes: "On an ignored note the approval box shows only the ignored line; Approve is not offered." On a no, the panel offers Approve there, and Approve must first remove `ignore` (so the note leaves the opt-out), a change to the build.
 
-**Binds:** [fill in: the seats whose behaviour changes] · **Your part:** [fill in: what he does after a yes, blocking or queued; or nothing new; when it changes a gate or a field, the steward's records step comes before the landing] · **Does not change:** [fill in: what a reader might assume changes]
+**Binds:** the plugin's review panel · **Your part:** nothing after a yes · **Does not change:** inline rendering, the authoring commands, or how a note becomes ignored or stops being ignored (edit its frontmatter).
 
 ## Unknowns
 
-- (none: a fact the decision depends on that nobody has checked is added with `watchbill decide --unknown CARD WHAT --test TEXT --cheap|--expensive --why TEXT`; a cheap test is run before the card reaches the human and filled with `decide --result CARD U1 TEXT --mark Verified|Observed|Inferred`; an expensive one is put to him first, why in the line)
+- (none)
 
 ## Options and consequences
 
-- **yes** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
-- **no Approve on ignored notes** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
-- **no** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
-- **show Approve there too** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
+- **yes, no Approve on ignored notes** (recommended): as built; one sentence in the design; undo is a small build change later.
+- **no, show Approve there too** (viable): Approve on an ignored note removes `ignore` and approves in one write; a build change and a new test-vault screenshot before release.
 
 ## Recommendation
 
-**yes, no Approve on ignored notes.** [fill in: the reason, in a sentence or two; what the seat does on a yes]
+**yes, no Approve on ignored notes.** "Ignore" means the plugin keeps its hands off; to approve such a note you first remove the marker, which is one visible, deliberate edit.
 
 ## History
 
-[fill in: how the question arose, at most five lines: the human's words verbatim with the time and the channel; earlier rounds; who was consulted]
+- 2026-12-11: ho4 built the ignored panel without Approve and told John in chat that this was its default; no answer.
 
 ## Links
 
-- [fill in: every document that bears on it, each labelled with what it is]
+- [[dev-docs/design/review-panel-v2|Review panel v2, decisions of record]]
+- [[dev-docs/design/otc-format-2|otc format 2]] (the `otc_mode` key)
 
 ## The human's words
 
@@ -99,6 +100,7 @@ On a note marked track_changes: ignore, should the review panel show no Approve 
 One line per edit: when, who (name, role, session), what. Written by the `watchbill decide` verbs and `watchbill decisions` sweeps; an agent that edits the card by hand adds its own line the same way.
 
 - 2026-12-17T17:41:44-0500 · trackchg-architect-ho5 (lead-designer, session 64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c) · created the card [lane: agents drafting]
+- 2026-12-17T17:44:30-0500 · trackchg-architect-ho5 (lead-designer, session 64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c) · moved agents drafting → new decisions [lane: new decisions]
 
 ## John's comments
 
