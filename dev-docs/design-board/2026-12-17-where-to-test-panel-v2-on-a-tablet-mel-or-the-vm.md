@@ -1,5 +1,5 @@
 ---
-_human_verdict: agents drafting
+_human_verdict: agent working
 title: "Where to test panel v2 on a tablet: Mel or the VM"
 type: decision
 kind: decision
@@ -13,24 +13,24 @@ unblocks: "the panel v2 fork release's last test gate"
 asked_by: trackchg-architect-ho5
 asked_at: "2026-12-17T17:41:03-0500"
 asked_via: board
-status: open
+status: answered
 applied_at:
 applied_how:
 undo:
-source:
-recorded_where:
-relayed_by:
+source: relay
+recorded_where: relayed by trackchg-architect-ho4, heard by session 64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c
+relayed_by: trackchg-architect-ho4
 spawned:
 subject:
 subject_fingerprint:
 presented_hash:
-human_note:
-human_words:
+human_note: "said in trackchg-architect-ho4's tab, 2026-12-17; read as: test on Mel"
+human_words: mel is online
 snooze_until:
-previous_verdict:
-moved_at:
-moved_by:
-working_by:
+previous_verdict: Mel by hand (ipad-checklist)
+moved_at: "2026-12-17T17:43:10-0500"
+moved_by: trackchg-architect-ho5
+working_by: trackchg-architect-ho5
 waiting_on:
 revisit_when:
 revisit_of:
@@ -40,53 +40,61 @@ review_marks:
 # Where to test panel v2 on a tablet: Mel or the VM
 
 > [!todo] Your move · obsidian-track-changes · trackchg-architect-ho5
-> Nothing yet: trackchg-architect-ho5 is still writing this card; it is not in front of you.
+> Nothing for you: trackchg-architect-ho5 is working on it now.
 > Talk to [the agent that wrote this](http://kamaji:5465/herdr-jump#64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c) · [the seat that holds it now](http://kamaji:5465/herdr-owner#64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c)
 
 ## The question
 
 Before the Track Changes panel v2 release, test it on your iPad Mel by hand, or only in the VM's iPad-size emulation?
 
-- **Problem:** [fill in: the problem this solves: why he might want it, in a sentence]
-- **Proposal:** [fill in: what the card proposes, in a sentence: the recommendation as a change]
-- **From:** [fill in: where the question comes from (his words with the time and the channel, a card, a report), with its link; or delete this line when the card cites no source]
+- **Problem:** panel v2 (the new review panel) ships to the iPad too, and touch, the iOS selection menu and the sidebar drawers can only be judged on a real tablet or an emulation of one.
+- **Proposal:** the last test gate before the fork release runs on the smallest surface that covers it.
+- **From:** trackchg-architect-ho4's question to John on 2026-12-11 (his reply that day: "ipad is 2TB"), carried in [[dev-docs/runs/2026-12-17-handoff-ho5/briefs/architect|ho5's brief]], item 3.
 
 ## Why this is being asked
 
-**Start here.** [fill in: what this is about, for a reader coming to it cold a month from now, and what waits on the answer; how it arose goes in History]
+**Start here.** Review panel v2 and otc format 2 are built and verified on the desktop (branch `build/panel-v2`). Before the fork release, one check on a tablet-sized screen remains. Mel was offline when ho4 last looked, so the choice was between Mel and the VM.
 
 **Terms.**
-- [fill in: every term, id, acronym, seat name and file this card uses, defined before it is used]
+- **Mel**: John's 2 TB iPad, reachable from Kamaji through the ios-device-kamaji MCP.
+- **VM emulation**: `scripts/vm-test.sh smoke-mobile`, desktop Obsidian with `app.emulateMobile(true)` at iPad sizes, plan in `test/fixtures/vm-mobile-smoke.json`.
+- **iPad checklist**: `dev-docs/testing/ipad-checklist.md`, the by-hand checks on the real iPad.
 
 ## Design impact
 
-[fill in: for each document, tool or seat the answer changes: its link, what it says or does today, what it will say or do after a yes; or `No design change:` and the reason. A card that proposes or changes a field, switch, flag or setting adds a section here laying each out: its name in bold, then what it is, its values (one bullet each), who reads it, the default]
+No design change: this picks a test surface, not a behaviour.
 
-**Binds:** [fill in: the seats whose behaviour changes] · **Your part:** [fill in: what he does after a yes, blocking or queued; or nothing new; when it changes a gate or a field, the steward's records step comes before the landing] · **Does not change:** [fill in: what a reader might assume changes]
+**Binds:** trackchg-architect-ho5 · **Your part:** none beyond the answer · **Does not change:** the release order (watchbill 0.10.104 first).
 
 ## Unknowns
 
-- (none: a fact the decision depends on that nobody has checked is added with `watchbill decide --unknown CARD WHAT --test TEXT --cheap|--expensive --why TEXT`; a cheap test is run before the card reaches the human and filled with `decide --result CARD U1 TEXT --mark Verified|Observed|Inferred`; an expensive one is put to him first, why in the line)
+- (none)
 
 ## Options and consequences
 
-- **VM emulation only (smoke-mobile)** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
-- **Mel by hand (ipad-checklist)** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
-- **Both** ([fill in: recommended, fallback, viable or not viable]): [fill in: what happens, what it costs, what undoing it would cost, and why it has that label]
+- **VM emulation only (smoke-mobile)** (fallback): automated, no use of John's device; misses real touch and the iOS selection menu.
+- **Mel by hand (ipad-checklist)** (recommended once Mel is online): the real engine and touch, driven through the MCP; agent taps on John's iPad, so Obsidian only, never another app.
+- **Both** (viable): most coverage, most time.
 
 ## Recommendation
 
-**VM emulation only (smoke-mobile).** [fill in: the reason, in a sentence or two; what the seat does on a yes]
+**Mel, now that it is online.** It is the real surface, and the MCP drives it without John's hands.
 
 ## History
 
-[fill in: how the question arose, at most five lines: the human's words verbatim with the time and the channel; earlier rounds; who was consulted]
+- 2026-12-11 (ho4 asked Mel or the VM); John, chat in trackchg-architect-ho4's tab (time in ho4's transcript): "ipad is 2TB". Mel was offline then.
+- 2026-12-17, chat in trackchg-architect-ho4's tab, relayed verbatim by ho4: "mel is online".
 
 ## Links
 
-- [fill in: every document that bears on it, each labelled with what it is]
+- [[dev-docs/design/review-panel-v2|Review panel v2, decisions of record]]
+- [[dev-docs/testing/ipad-checklist|iPad checklist]]
 
 ## The human's words
+
+> mel is online
+
+(relayed by trackchg-architect-ho4, ~2026-12-17T17:42:33-0500, recorded by 64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c)
 
 ## Talk to the agent
 
@@ -98,6 +106,8 @@ Before the Track Changes panel v2 release, test it on your iPad Mel by hand, or 
 One line per edit: when, who (name, role, session), what. Written by the `watchbill decide` verbs and `watchbill decisions` sweeps; an agent that edits the card by hand adds its own line the same way.
 
 - 2026-12-17T17:41:10-0500 · trackchg-architect-ho5 (lead-designer, session 64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c) · created the card [lane: agents drafting]
+- 2026-12-17T17:42:33-0500 · trackchg-architect-ho5 (lead-designer, session 64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c) · recorded the human's relayed answer: Mel by hand (ipad-checklist) [lane: Mel by hand (ipad-checklist)]
+- 2026-12-17T17:43:10-0500 · trackchg-architect-ho5 (lead-designer, session 64bfe01a-40cd-4a50-9a71-f7d2a5d3cc3c) · moved Mel by hand (ipad-checklist) → agent working (by trackchg-architect-ho5) (held in agent editing from Mel by hand (ipad-checklist), then agent working) [lane: agent working]
 
 ## John's comments
 
