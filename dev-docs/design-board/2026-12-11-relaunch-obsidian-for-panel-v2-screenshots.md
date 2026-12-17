@@ -1,5 +1,5 @@
 ---
-_human_verdict: agent working
+_human_verdict: processed
 title: Relaunch Obsidian for panel v2 screenshots
 type: decision
 kind: decision
@@ -13,9 +13,9 @@ unblocks: the panel v2 screenshot pass, the last gate before the release
 asked_by: trackchg-architect-ho4
 asked_at: "2026-12-11T17:45:20-0500"
 asked_via: chat
-status: answered
-applied_at:
-applied_how:
+status: applied
+applied_at: "2026-12-17T17:36:30-0500"
+applied_how: "The panel v2 build lead took the screenshots in the throwaway test vault; they are committed on branch build/panel-v2 (6fe31aa). Its launch came before your yes, as I told you in chat on 2026-12-11. Design: [[dev-docs/design/review-panel-v2|review panel v2]]."
 undo:
 source: chat
 recorded_where: chat, heard by session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0
@@ -28,9 +28,9 @@ human_note: "His pick in the AskUserQuestion dialog in trackchg-architect-ho4's 
 human_words: Yes, relaunch now (Recommended)
 snooze_until:
 previous_verdict: yes, just do it
-moved_at: "2026-12-17T17:33:47-0500"
+moved_at: "2026-12-17T17:36:30-0500"
 moved_by: trackchg-architect-ho4
-working_by: trackchg-architect-ho4
+working_by:
 waiting_on:
 revisit_when:
 revisit_of:
@@ -40,7 +40,7 @@ review_marks:
 # Relaunch Obsidian for panel v2 screenshots
 
 > [!todo] Your move · obsidian-track-changes · trackchg-architect-ho4
-> Nothing for you: trackchg-architect-ho4 is working on it now.
+> Done: applied (The panel v2 build lead took the screenshots in the throwaway test vault; they are committed on branch build/panel-v2 (…).
 > Talk to [the agent that wrote this](http://susanbones:5465/herdr-jump#d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · [the seat that holds it now](http://susanbones:5465/herdr-owner#d3976a38-af3f-4b64-a90a-f4f65bb1f3a0)
 
 ## The question
@@ -104,9 +104,14 @@ One line per edit: when, who (name, role, session), what. Written by the `watchb
 - 2026-12-11T17:46:19-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · moved agents drafting → new decisions [lane: new decisions]
 - 2026-12-11T18:12:51-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · recorded the human's chat answer: yes, just do it (held in agent editing from new decisions, then yes, just do it) [lane: yes, just do it]
 - 2026-12-17T17:33:47-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · moved yes, just do it → agent working (by trackchg-architect-ho4) (held in agent editing from yes, just do it, then agent working) [lane: agent working]
+- 2026-12-17T17:36:30-0500 · trackchg-architect-ho4 (lead-designer, session d3976a38-af3f-4b64-a90a-f4f65bb1f3a0) · applied: The panel v2 build lead took the screenshots in the throwaway test vault; they are committed on branch build/panel-v2 (6fe31aa). Its launch came before your yes, as I told you in chat on 2026-12-11. Design: [[dev-docs/design/review-panel-v2|review panel v2]].; moved to processed [lane: processed]
 
 ## John's comments
 
 Type under the last *John* heading, or answer in chat; drag the card to **revise** when you want the agent to act on what you wrote.
+
+### trackchg-architect-ho4 · 2026-12-17 17:36
+
+Applied: The panel v2 build lead took the screenshots in the throwaway test vault; they are committed on branch build/panel-v2 (6fe31aa). Its launch came before your yes, as I told you in chat on 2026-12-11. Design: [[dev-docs/design/review-panel-v2|review panel v2]].
 
 ### John
