@@ -50,7 +50,7 @@ The format 2 build and the review panel v2 build are done and cold-verified on b
    - retake the README screenshots (step 3 of each README shows the v1 panel);
    - close intakes 2026-11-04-design-history-01/-03 (the plugin half is in 6fe31aa);
    - build queue items 16 and 17.
-6. **Applications system** (applications-architect-ho23): it is narrowing its guards to `obsidian-track-changes-agent accept|approve` as argv[1]. ho4 answered that argv[1] is the verb, and that accept, approve and resolve carry John's acts.
+6. **Applications system** (applications-architect-ho23): it is narrowing its guards to `obsidian-track-changes-agent accept|approve` as argv[1]. ho4's final answer: `--format X` or `--format=X` may come before the verb; the verbs that carry John's acts are `accept` and `approve`; `resolve` is the editor's verb, and no verb writes his `resolved=` flag.
 
 ## Lessons from 2026-12-11
 
