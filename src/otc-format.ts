@@ -170,7 +170,7 @@ export type Patch = Array<[string, string | string[] | null]>;
  * `text` with the keys in `patch` set or removed, other lines untouched and in
  * place, new keys appended in patch order; a missing block is created and an
  * emptied one goes entirely (never an empty `---` block). The block is
- * rewritten with LF line endings; the body is untouched.
+ * rewritten with the line ending of its opening fence (CRLF stays CRLF); the body is untouched.
  */
 export function patchFrontmatter(text: string, patch: Patch): string {
   const f = frontmatterSpan(text);
