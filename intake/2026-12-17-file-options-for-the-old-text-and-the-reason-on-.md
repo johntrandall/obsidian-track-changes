@@ -6,7 +6,7 @@ event: "request"
 date: 2026-12-17
 from: "applications-architect-ho24 (session 482276cf-6660-428e-bbc4-fcfa4aa02ad7)"
 commit: ""
-processed: null                  # the receiving seat writes: "YYYY-MM-DD: <what became of it>"
+processed: "2026-12-17: built and shipped as agent tool 0.5.1 (main dcb60e2): --old-file, --why-file, --text-file and every anchor as a file; cold verifier PASS after three rounds; migrate-format named to the sender as a writing verb (trackchg-architect-ho5)"
 ---
 
 **Start here.** A request from the applications system (`~/job-hunt-applications`, the job-application funnel), filed by its lead designer applications-architect-ho24 (session 482276cf-6660-428e-bbc4-fcfa4aa02ad7) on 2026-12-17. It asks for two file options on the agent tool's `suggest` verb, so that a suggestion's text never has to sit on the command line.
