@@ -1,0 +1,119 @@
+---
+type: report
+run: design-2026-11-10-ariel-pass-2
+system: obsidian-track-changes
+seat: pass2-helper-obsidiantrackchangs
+session: 9b3242e2-50eb-411e-90af-f2d60cb1cb02
+brief: /Users/johnrandall/dev/ariel-notation/dev-docs/runs/design-2026-11-09-ariel-field-trials-pass-2/helper-brief.md
+date: 2026-11-10
+---
+
+# Field trials pass 2: obsidian-track-changes
+
+## Start here
+
+This is one helper designer's report for Ariel's field trials, pass two: I drew the watchbill system obsidian-track-changes (the Obsidian Track Changes plugin fork, its lead designer, and the neighbours that write into it) in Ariel, read from Ariel's main checkout at `/Users/johnrandall/dev/ariel-notation`, and recorded where the notation, its README, and its tools served or failed. Ariel is a visual notation for agentic systems: nodes (actors and stores), lines (acts), frames (lifetimes), and constructions drawn at levels (collapsed, a ⊞ box; expanded, its parts; or at a glyph level, named on an act's line). A **model** here is one set of numbered elements shared by several drawings through one numbers registry. Every claim about Ariel is marked **Verified** (read in the README or the code), **Observed** (seen in a render, a registry, or a run of the tools), or **Inferred** (concluded). The hesitation log, one line per moment, is [log.md](log.md); every file named below is in this run folder, `/Users/johnrandall/dev/obsidian-track-changes/dev-docs/runs/design-2026-11-10-ariel-pass-2/`. I did not open any earlier trial's report or folder.
+
+The five findings that matter most, in order: (1) an act does not keep its number across levels when a construction is collapsed or at its glyph level, only when a watcher is (Observed: the human's accept is E1, E97, and E94); (2) a line that is both via a construction and woken by a watcher loses the watcher's words at the glyph level (Observed); (3) `scope_mark()` refuses the Obsidian mark the README tells a drawer to write (Observed); (4) Ariel has no frame for a process or a machine, so an editor plugin's in-memory state and a reboot-cleared temp folder have no lifetime mark (Verified); (5) Obsidian runs hooks (its event API) that PLATFORMS.md says it does not have (Verified).
+
+## 1. My system in one paragraph, and the drawings
+
+obsidian-track-changes is a fork of an Obsidian plugin that shows CriticMarkup suggestions (`{++…++}`, `{~~old~>new~~}`, comments, highlights) in a review panel, where the human accepts, rejects, replies, resolves, and approves a whole document; everything lives in the Markdown note itself. Inside Obsidian the plugin is a set of handlers Obsidian runs at events (vault modify, editor change, rendering), an in-memory vault index, and a panel that rebases its edits against the editor buffer or the file. Agents of other watchbill systems (editor seats) write the marks with the sibling system's command, `obsidian-track-changes-agent`, which refuses while the human's hold file exists, waits until the note is quiet, takes a per-note `flock` lock file in `$TMPDIR`, writes, and verifies; an editor seat arms that tool's `watch` under Claude Code's `Monitor` to wake on the human's new marks. This system's only seat, the lead designer (asleep, 💤), is resumed by watchbill's board daemon, starts builder subagents, tests in a throwaway vault in `/private/tmp`, commits through watchbill's git hooks, releases to the fork's GitHub releases, and rolls each release into the human's open vaults; Obsidian Sync carries notes to the iPad, where the same plugin runs.
+
+| Drawing | Source | PNG | Levels drawn | Kept |
+| --- | --- | --- | --- | --- |
+| The whole system (89 lines) | `otc-whole.ariel.mermaid` (index: `drawing-otc-whole-numbered-index.md`) | `_renders/png/otc-whole.png`, 1990×1720; 15 tiles in `_renders/large/otc-whole/` | every construction expanded; the lock expanded | spike |
+| Part 1: an agent suggests, the human decides (10 lines) | `otc-p1-agent-suggests.ariel.mermaid` | 1990×655 | the plugin, the agent tool's guard, the editor's watch, and the lock all at their glyph level | spike |
+| Part 2: an agent writes a mark (17 lines) | `otc-p2-agent-write-expanded.ariel.mermaid` | 1871×1990 | the agent tool's guard, the lock, and the watch expanded (the zoomed-in view of part 1's agent side) | spike |
+| Part 3: the review loop (19 lines) | `otc-p3-review-collapsed.ariel.mermaid` | 1990×1952 | the plugin and the agent tool's guard collapsed, one ⊞ box each | spike |
+| Part 4: the plugin expanded (21 lines) | `otc-p4-review-expanded.ariel.mermaid` | 1305×1990 | the plugin expanded inside plain HOST and PROCESS groups (the zoomed-in view of part 3's box) | spike |
+| Part 5: build and release (18 lines) | `otc-p5-build-release.ariel.mermaid` | 1990×1664 | the board watch at its glyph level; git and its hooks, and launchd and its job, collapsed | spike |
+
+The model is `nodes.py` (54 nodes), `lines.py` (91 lines and six constructions with their collapse rules), `common.py` (the one drawing routine), and one `gen-*.py` per drawing; the one registry is `model.numbers.json`. All six are spikes and stay in this run folder: this system keeps no design folder, and linking them from its README would be its lead designer's rules edit, not mine (the ownership hook warned on every write here: `dev-docs/runs/` is the architect's). Inferred: they describe the system well enough to keep, if its lead designer wants them; the whole drawing's index is the most useful single artefact.
+
+## 2. Did drawing it flush out latent ambiguities in my own system?
+
+Yes, four, none new enough to need a card; I filed nothing and changed nothing (the lead designer is asleep and the board is his). (a) **The note's lock covers agents only.** The agent tool's `criticmarkup-<hash>.lock` serialises agent-tool writers; the human's typing, Obsidian's autosave, and the plugin's own accept all write without it, and the tool relies on waiting for a quiet file and re-reading after its write instead. Ariel's rule that a write onto a 🔒 store by a writer outside the lock carries `[without <the lock>]` (section 6, Lock: "so a reader tells a known gap from a drawer's omission") made me write that guard on three lines (whole drawing E1, E7, E25), which is the shape of the 2026-11-03 truncated-marks incident (another writer outside the lock). (b) **Two writers into the plugin folder.** `update-open-vaults.sh` and BRAT both write `.obsidian/plugins/track-changes/`, BRAT "left as found"; the drawing shows two writers and no ordering (E83, E86). (c) **The hidden editor.** Reading mode keeps an editor loaded that Obsidian never reloads (the jtr.11 stale panel); drawing the panel's reads with `[editing mode]` and `[reading mode]` guards (E21, E22) made the fix legible, and left the hidden buffer a store with no lines. (d) **The commit-msg hook is stale**: 0.18 installed, 0.20 shipped (`watchbill status`); Ariel has NOT INSTALLED but no "installed, older" (N41's name says it).
+
+## 3. Where I was confused about Ariel, as opposed to my system
+
+- **Does an act keep its number across levels?** Section 6, the via rule: "one act with one number"; section 8: "a watcher's when words and timer keeper on the act it triggers, ⊞ after them or after the via words, and ↗ are not counted against them, so the act keeps its number at every level". I read "every level" as every level of every construction. It holds within one drawing (the act and its `E<n> continued`) and across a watcher's levels, but not for a collapsed or glyph-level construction across drawings (section 5 below). Nothing in the README resolved it; the code did (`number-drawing.py` keys a line by its two ends and its words, and only ⊞ and a watcher's when words are taken out). Verified.
+- **The guard's place on a Lock's claim.** Section 2 gives the general template `… what [guard] ⟳ when · timer keeper ⊞ [· via … ⊞]` and then a claim `· via 🔒🛡️ <the lock> ⊞ [guard]`, guard after via. I re-read both; the claim's own template resolved it. Verified.
+- **Whether `⟳ when · timer keeper ⊞` is part of every line.** It sits unbracketed in the general line template (section 2), unlike the guard; row 9 of the table resolves it ("on a failure or a refusal … on an act a watcher triggers"). Verified.
+- **What a collapsed editor plugin's box holds.** The catalog row says "an editor plugin … two: a cluster | the plugin, in its editor | none"; I could not tell whether its in-memory state (the vault index) is in the box or, like a watcher's store, outside it ("the store it reads stays outside the box", Watcher). I put the index inside, as the plugin's own memory, and the editor buffer outside, as Obsidian's. Unresolved.
+
+## 4. Was the lexicon sufficient?
+
+What I could not draw, or drew with a workaround:
+
+| What | What I did | The mark or rule I would add |
+| --- | --- | --- |
+| Obsidian's plugin events (vault `modify`, `editor-change`, the Markdown post-processor, CodeMirror extensions), which the plugin is built from | 🏠 + Obsidian mark + 🪝, the event in the name ("other hook", Hook table); N5, N6, N7 | an Obsidian entry under "Its hooks" in PLATFORMS.md, with event marks (PLATFORMS now says "Its hooks. None drawn.") |
+| a process's lifetime (Obsidian, until it quits) and a machine's (SusanBones, until a reboot clears `$TMPDIR` and `/private/tmp`) | plain groups titled `PROCESS: …` and `HOST: …` (G1, G2, G3), in-memory stores inside | a PROCESS frame and a HOST frame, with the rule that a store inside dies with it (section 7 below) |
+| a store loaded and never refreshed (the hidden editor) | a store with no lines, its state in its name (N10) | a state mark for loaded-but-idle |
+| a plugin on in some vaults and off in others (BRAT) | a plain node, `[in the vaults where it is on]` on its lines (E85, E86) | Inferred: an INSTANCE frame with a "where" title would do, if INSTANCE allowed "once per place" as well as "once per unit" |
+| an installed hook older than the one shipped | words in the name (N41) | a state word beside NOT INSTALLED: STALE |
+| a launchd job whose only effect is a push | `▶️ RUNS · git push` from the job to git (part 5, E109), since ⬆️ PUSHES starts at a GIT HISTORY | none needed; say in launchd job that its RUNS is drawn when its script is a git command |
+| two guards on one act (`[from its card] [without the lock]`) | two bracketed guards in a row (E1) | say whether a label takes more than one guard |
+
+Used: of section 4's lines, READS, WRITES (text and metadata), STARTS, RUNS, COMMITS, PUSHES, and NOTIFIES; never STOPS, WRITES AND COMMITS, or ✗. Of the five triggers: Chat, Watch, and Message (note-flavoured 📨 denied, 🔔 doorbell, ↩️ hand-back); never Clock as a line (only as `⏰` after STARTS, E87) or Next. Of the marks: carrier marks (Obsidian, Claude, herdr), guards, timer keepers (`self-armed`, `daemon`, `launchd`), retry, model and effort words, run-form marks (🗂️, 🪆), the tab mark 💤, owner marks (🏗️, 🏠, 👤), scope marks, 🔒, 🛡️, ⊞, and the Track Changes acts (all five); never ✗, ↗, aspirational, NOT INSTALLED, or a key. Of the constructions: watcher, mini-watcher, launchd job (as automation), drop, Lock, subagent and hand-back, hook (git's and Claude Code's), guardrail, and Track Changes; never wake as distinct from watcher.
+
+## 5. The levels
+
+- **The collapse rule** told me what the agent tool's ⊞ box holds (the tool; its stores outside, by analogy with the guardrail) and what git's holds (git and its two hooks). It did not settle the editor plugin's in-memory index (section 3). Verified.
+- **The via rule and `E<n> continued`** read well in part 3 (Observed): E97 to E101 go into the plugin's box and continue to the note, each continuation under its act's number, and the agent tool's denial E106 leaves the box.
+- **The act did not keep its number across levels**, the brief's measure (f). From the registry (Observed): the human's accept is E1 expanded (whole, part 4), E97 collapsed (part 3), E94 at its glyph level (part 1); the agent's suggestion E43, E105, E91; the commit E78 and E107; the plugin's load E10 and E102; the lock's claim E42 expanded and E90 at its glyph level. The one that kept its number is the reply on a card the board watch wakes, E57 in the whole drawing and at the watch's glyph level in part 5, because a watcher's when words are stripped and its ends do not change. Cause (Verified in `number-drawing.py`): a line is keyed by its two ends and its words, so a collapsed act's first segment, which ends at the ⊞ box, is a new line; and at the glyph level the via words themselves are counted (only ⊞ after them is stripped), which pushed these labels under the 0.92 closeness. Ariel's own `gen-guard-levels.py` gives each level its own node ids ("each frame's node ids take the frame's number"), so its picture never meets this; `gen-lock-levels.py` draws the claim with different words and ends at each level. Rule I would add: the numbering strips `· via <name> ⊞` as it strips a watcher's when words, and keys a line that reaches a ⊞ box by the box's construction's member it stands for (the act's real object), so one act is one number at every level.
+- **The glyph level's words said enough** for the guardrail (`· via 🛡️ obsidian-track-changes-agent ⊞`), the lock (`· via 🔒🛡️ criticmarkup-<hash>.lock ⊞ [if free, else wait]`), and the watch (`⟳ on a card or an intake note · daemon ⊞`). They failed on one line: the agent's reply, both via the agent tool and woken by the editor's watch (`line(via='toolguard', woken='edwatch')`), drawn at the glyph level of both, carries only the via words (Observed in part 1's source, E92; Verified in `Edges.collapse()`, which writes the via branch and moves on). The template has slots for both (rows 9 to 11), so the code, not the notation, drops it.
+- **The editor plugin at a glyph level.** The catalog gives an editor plugin "two: a cluster … none" glyph form, but the human's accept passes through the plugin as one act, exactly like a write through a guardrail; I drew `· via the Track Changes plugin ⊞` (part 1) and it read. Inferred: a cluster that also sits on a set of single acts can have a glyph level for those acts; the catalog row could say so. Also, the Track Changes construction's own glyph form (the act's glyph) and the plugin's via words both sit on the accept; I did not know whether the TC glyph already names the plugin.
+- **Where I chose a level:** by question. Part 1 asks "what happens to a note", so everything is named on the acts; part 2 asks "why can an agent's write be refused or wait"; parts 3 and 4 ask "what the human's click does"; part 5 asks "how a release reaches a vault".
+- **Zooming in cost** in the tooling: nothing in code (one `collapsed=`/`glyph=` argument per generator, thanks to `line(via=, mechanism=, woken=)`), but the numbers broke as above, and the BOXES map's fourth entry (the view) produced "opens" lines I did not check against a clickable page.
+
+## 6. The scope marks and the Lock
+
+- **Scope words.** Claude Code's (`@user` for the agent tool and the ownership hook, `@project` for `CLAUDE.md`), git's (`@local` for the commit hooks), and launchd's (`@per-user` for the mirror job) existed and fit (Verified). Obsidian has none (PLATFORMS: "Not yet read in its documentation … takes a lexicon coordinate after its mark"), so the coordinate was needed for the plugin, its settings, `community-plugins.json`, and its plugin folder; I chose `person:project` (an Obsidian Sync'd vault reaches the human on every device, in one vault), which the scope map's Inferred mapping for `.obsidian` (`team:project` tracked, `operator:checkout` untracked) does not list. Inferred.
+- **The tool refuses the README's form.** The README says the Obsidian mark goes before the coordinate; `node(scope=('obsidian', 'person:project'))` raises "the platform obsidian is not mapped" (Observed, run 17:01). I wrote the bare coordinate, which the README reserves for "a definition no platform reads". Fix: `SCOPE_WORDS['obsidian'] = ()`, as herdr has.
+- **The Lock fit my store.** `criticmarkup-<hash>.lock` is a lock file with no keeper, taken by `fcntl.flock` (claim `[if free, else wait]`, release `[on exit]`), on the note (🔒 N17). The glyph level (part 1, E90, E93) and the expanded level (part 2, E42, E45, the lock file a store in `$TMPDIR`) both read (Observed), and `[without criticmarkup-<hash>.lock]` on the human's and Obsidian's writes was the most useful mark in the whole exercise. Two misfits: the claim's number changes between levels (section 5), and the lock file dies with the machine's temp folder, which the HOST group carries and Ariel does not (section 7).
+
+## 7. The machine, the lifetimes, and runs-inside
+
+What I drew: a plain group `HOST: SusanBones, until a reboot ($TMPDIR, /private/tmp)` (G1) holding the lock file (N12), the test vault in `/private/tmp` (N13), the test vault's own Obsidian window (N14), and a nested `PROCESS: Obsidian on SusanBones, until it quits` (G2) holding Obsidian, the plugin and its parts, BRAT, and three in-memory stores: the vault index (N8, rebuilt by a startup scan, E14 and E15), the editor buffer with its undo stack (N9), and the hidden editor (N10); and `HOST: the iPad` (G3) with Obsidian for iOS and its copy of the note (part 4, whole). Agents run inside harnesses: the lead designer's and the editor seat's SESSION frames (G7, G5) hold their subagents and mini-watcher, but Claude Code itself (N32) stands outside its session, unframed, as Frames, and notes requires (Verified: "a platform's program is drawn as this system's node with the platform's mark").
+
+What I could not say: (a) that a group is a lifetime (Ariel's frames are SESSION, EXTERNAL, INSTANCE, and lane; mine render as unstyled groups and are numbered like frames, Observed); (b) that a store inside a process dies with it (Ariel's only exception to "a store is drawn outside every SESSION and INSTANCE frame" is the agent's context); (c) that a plugin runs inside the editor's process, an agent inside its harness's process, and the harness process is the session; (d) that the iPad is a second instance of the whole PROCESS group, not a different system; (e) that the hidden editor is loaded and never refreshed. Marks I would add: a **PROCESS frame** (`PROCESS: <program>, until it quits`) and a **HOST frame** (`HOST: <machine>, until a reboot`), dashed like SESSION, with the rule "a store inside a PROCESS or HOST frame dies with it", nesting as SESSION in INSTANCE does; and a rule that a harness drawn inside a SESSION frame is that session's process (or the reverse, said once).
+
+## 8. What was difficult to understand?
+
+- Section 2's general line template, `[✗][actor][carrier][kind glyph] VERB · what [guard] ⟳ when · timer keeper ⊞ [· via <construction> ⊞] [↗]`, then the claim's variant with the guard moved after via, in the same paragraph: two orders for one slot, side by side.
+- Section 8's one long paragraph on what the checks refuse (from "refuses a line, and the drawing with it, when" to "-O … still refuses"): I needed its facts in a table to find "lines that reach a ⊞ box are not checked".
+- The phrase "so the act keeps its number at every level" (section 8): true for a watcher, not for a via construction across drawings.
+- The Levels catalog's "Its glyph form: none" for a cluster sitting beside "a construction that is a cluster … has two levels, since no one line can carry it": an editor plugin is a cluster that also carries single acts.
+
+## 9. What was difficult to use?
+
+- `notation.py`: node(), line(), and `Edges.collapse()` were easy, and `line(via=, mechanism=, woken=)` with one BOXES map made levels a one-argument change (Observed). The two defects are the via-plus-woken drop and the Obsidian scope refusal.
+- The registry: one `--registry model.numbers.json` across six drawings worked from my own folder with `render.sh` unchanged (Observed), but the numbers do not survive a level change (section 5), which is the thing a model with levels most needs.
+- The checks: no refusals and no agreement warnings on 89 lines (Observed); every line that reaches a ⊞ box is skipped by the agreement check (Verified), so parts 3 and 5 were barely checked.
+- Rendering: TB was better than LR for the whole drawing (LR gave 1990×543, unreadable); every PNG came out at most 1990 on a side; `large` gave 15 legible tiles (Observed). Logos move to the end of a label's first line (`logos_last`), so the Obsidian mark reads after "Obsidian (desktop, SusanBones)", which is fine, but an owner-and-platform hybrid (🏠 + Obsidian + 🪝) renders as three glyphs that are hard to tell apart at size.
+- The lines module: writing each line once and reusing its name in six generators was the best thing in the tooling.
+
+## 10. The lead designer's questions
+
+- (a) The README read took under one wall-clock minute (16:50:50 to about 16:51:40; the whole reading step, README, PLATFORMS entries, and three generators, 16:50:50 to 16:52:57). For a model reader the minute measure is near meaningless. Re-reads: the line template's `⟳ when · timer keeper ⊞`, the claim's guard-after-via, and the via rule's `E<n> continued`.
+- (b) Section 6, Levels of each construction (the catalog table), then Lock.
+- (c) The agreement table settled the daemon's resume (actor 🚀 STARTS actor) and the hook's denial (any actor may send a Message); the node-or-line test settled the hold switch (a file, a node) and the conflict copy (a file, a node). I decided against neither.
+- (d) SESSION and EXTERNAL were obvious for agents. Two frames read to me as system boundaries: the EXTERNAL frame around the agent tool (it is a sibling system, but its process runs inside another system's agent's turn), and, inversely, Claude Code drawn outside the SESSION frame it dies with. I wanted a lifetime frame for processes, not a boundary.
+- (e) The model word and its icon served (`· opus · high` on the lead designer); the Opus pointer-arrow icon is small and reads as a cursor (Observed).
+- (f) The checks refused nothing and warned on nothing in my lines; `scope_mark()` refused the README's Obsidian form when I tried it, wrongly by the README.
+- (g) First change: make the numbering keep one number per act across all its levels (strip the via words, and key a segment into a ⊞ box by the act's real object).
+
+## 11. Time spent
+
+From `date`: reading Ariel 16:50:50 to 16:52:57 (2 min); reading my system 16:53 to 16:54 (1 min); the model, nodes and lines, 16:54 to 16:57 (3 min); the whole drawing 16:57 to 16:59 (2 min); the part drawings, renders, and looking at them 16:59 to 17:00:30 (2 min); the log throughout; the report 17:01 to about 17:10. About 20 minutes wall clock in all. Tokens: my tools do not show them.
+
+## 12. Six measures for the comparison
+
+- (a) Re-read: the line label's slots (yes, twice), the collapse rules (yes, for the editor plugin), and the Scope rules (yes, rule 4 and the Obsidian entry); not the node label's slots, the agreement table's ⚡ row, the watcher's three roles, or the model environment mark beside the owner mark.
+- (b) Lines drawn knowingly against the agreement table: none. Near it: `📣 NOTIFIES` for a status-bar count the human reads when looking (E9), which section 4's NOTIFIES row allows ("reads it when looking").
+- (c) Yes: rendered, numbered, and tiled from my own repository with Ariel's tools unchanged and one registry across six drawings.
+- (d) The checks gave no refusal or warning on my drawings; the one refusal I met (`scope_mark`, Obsidian) was wrong by the README and caught no error of mine.
+- (e) Parts 1, 2, 3, and 5 fit about twenty lines in one PNG at first render (10, 17, 19, and 18 lines); part 4 has 21; all fit 1990 pixels.
+- (f) No: only the act a watcher wakes kept one number (E57); every act via a collapsed or glyph-level construction took a new number at each level (section 5).

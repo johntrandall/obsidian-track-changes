@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review panel: toggles, re-approve, tracked mode</title>
+<style>
+:root{--bg:#fafafa;--fg:#1f1f1f;--muted:#666;--bd:#ddd;--card:#fff;--mock:#b5179e;--new:#2f7d32}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--fg:#e6e6e6;--muted:#9a9a9a;--bd:#3a3a3a;--card:#242424;--mock:#e070c8;--new:#7bc47f}}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,system-ui,sans-serif;margin:0;padding:16px}
+main{max-width:1200px;margin:0 auto}
+h1{font-size:1.4em;margin:.2em 0}h2{font-size:1.1em;margin:1.6em 0 .4em}
+p{max-width:75ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+figure{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px}
+img{width:100%;height:auto;display:block;border-radius:4px}
+figcaption{font-size:.9em;margin-top:6px}
+.tag{display:inline-block;font-size:.75em;font-weight:600;padding:1px 6px;border-radius:4px;border:1px solid currentColor;margin-right:4px}
+.mock{color:var(--mock)}.new{color:var(--new)}.now{color:var(--muted)}
+</style></head><body><main>
+<h1>Review panel: toggles, re-approve, tracked mode</h1>
+<p><b>Start here.</b> The right sidebar of the Track Changes plugin (its review panel), as proposed for the next release, 2026-12-11. Every image is a real screenshot of the build on branch <code>build/panel-toggles</code>, taken in the project's throwaway test vault, except the two marked <span class="tag mock">MOCK</span>, where the tracked-mode switch is drawn in because that feature is still only a proposal. <span class="tag new">NEW</span> marks what changes from today's release; <span class="tag now">AS TODAY</span> marks what already works this way.</p>
+
+<h2>1. Show/hide switches (your 12:15 request)</h2>
+<p>Two separate switches under the header buttons: <i>Resolved</i> (resolved comment threads) and <i>Highlights</i> (highlight cards, open and resolved). They replace the old fold, they never change the note, and the choice holds for every note.</p>
+<div class="grid">
+<figure><img src="01-toggles-default.png" alt=""><figcaption><span class="tag new">NEW</span><b>Default.</b> Resolved off, Highlights on: both highlights listed, the resolved threads not.</figcaption></figure>
+<figure><img src="02-toggles-resolved-on-highlights-off.png" alt=""><figcaption><span class="tag new">NEW</span><b>Resolved on, Highlights off.</b> The resolved threads appear under "Resolved"; no highlight cards.</figcaption></figure>
+<figure><img src="03-toggles-both-off.png" alt=""><figcaption><span class="tag new">NEW</span><b>Both off.</b> Only open work: the open comment and the suggestion.</figcaption></figure>
+<figure><img src="04-toggles-both-on.png" alt=""><figcaption><span class="tag new">NEW</span><b>Both on.</b> Everything, highlights in document order, resolved threads at the end.</figcaption></figure>
+</div>
+
+<h2>2. Approval, and the new Re-approve</h2>
+<p>Approval fingerprints the text. A pending suggestion doesn't break it; accepting one, or any direct edit, does. Today a changed note shows the orange warning with nothing to click; the build adds <i>Re-approve this version</i> there.</p>
+<div class="grid">
+<figure><img src="05-approval-needs-review.png" alt=""><figcaption><span class="tag now">AS TODAY</span><b>Asked for review.</b> <i>Approve this version</i>; it refuses while the comment is open.</figcaption></figure>
+<figure><img src="06-approval-clean.png" alt=""><figcaption><span class="tag now">AS TODAY</span><b>Approved, unchanged.</b> Green line.</figcaption></figure>
+<figure><img src="07-approval-suggestion-since.png" alt=""><figcaption><span class="tag now">AS TODAY</span><b>Approved, a suggestion since.</b> "unchanged, 1 open since": the approval holds.</figcaption></figure>
+<figure><img src="08-approval-changed-reapprove.png" alt=""><figcaption><span class="tag new">NEW</span><b>Changed since approval.</b> Orange warning, and now a <i>Re-approve this version</i> button under it.</figcaption></figure>
+<figure><img src="09-approval-reapproved.png" alt=""><figcaption><span class="tag new">NEW</span><b>After Re-approve.</b> Green again, with today's date and a new fingerprint.</figcaption></figure>
+</div>
+
+<h2>3. Tracked mode (proposal, your board card)</h2>
+<p>A per-note switch: when on, agents can't edit the note directly and must send suggestions, so an approved note stays approved until you accept something.</p>
+<div class="grid">
+<figure><img src="10-tracked-mode-off.png" alt=""><figcaption><span class="tag mock">MOCK</span><b>Off</b> (the default): agents may edit directly.</figcaption></figure>
+<figure><img src="11-tracked-mode-on.png" alt=""><figcaption><span class="tag mock">MOCK</span><b>On</b> (<code>track_changes: tracked</code>): an agent's change arrives as a suggestion card; the approval still holds.</figcaption></figure>
+</div>
+</main></body></html>

@@ -20,5 +20,5 @@ rules-lead:
   - "docs/**"
 shared:
   - "intake/**"                  # outsiders drop notes here (watchbill:intake)
-  - "dev-docs/substantive/**"    # the human's fields on decision records
+  - "dev-docs/design-board/**"    # the human's fields on decision records
   - "dev-docs/agent-registry.md"

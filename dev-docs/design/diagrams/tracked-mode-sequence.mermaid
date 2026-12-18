@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor J as John
+  participant P as Review panel
+  participant N as Note
+  participant A as Agent
+  participant G as Guard hook
+  J->>P: Click "Agents must use track changes"
+  P->>N: write track_changes: tracked
+  A->>G: Edit note.md
+  Note over G: reads the note's<br/>leading --- block
+  G-->>A: refused: tracked note, use suggest
+  A->>N: runs the suggest command
+  N-->>P: new suggestion card
+  J->>P: Accept
+  P->>N: text changes, mark removed
+  Note over P,N: was approved? now dirty
+  J->>P: Approve
+  P->>N: new approved_hash

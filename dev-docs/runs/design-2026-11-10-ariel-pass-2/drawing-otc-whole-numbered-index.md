@@ -1,0 +1,156 @@
+# otc-whole, numbered: every element with its number
+
+One line per element, in number order. Numbers are stable: an element keeps its number when its text changes, a new element takes the next unused number, and a removed element's number is retired and never reused.
+
+## Groups
+
+- **G1** · HOST: SusanBones, until a reboot ($TMPDIR, /private/tmp)
+- **G2** · PROCESS: Obsidian on SusanBones, until it quits (the plugin and its memory)
+- **G3** · HOST: the iPad
+- **G4** · EXTERNAL: a watchbill system (its editor seat)
+- **G5** · SESSION: the editor seat’s
+- **G6** · EXTERNAL: obsidian-track-changes-agent
+- **G7** · SESSION: the lead designer’s
+
+## Nodes
+
+- **N1** · 👤 the human
+- **N2** · Obsidian (desktop, SusanBones) [obsidian]
+- **N3** · 🏠⚙️ the Track Changes plugin (main.js, onload) @person:project
+- **N4** · 🏠⚙️ the review panel (its buttons, rebaseEdits, applyEditsToFile)
+- **N5** · 🏠[obsidian]🪝 on vault modify, create, delete, rename (VaultIndex) 
+- **N6** · 🏠[obsidian]🪝 on editor-change, active-leaf-change (the panel re-renders) 
+- **N7** · 🏠[obsidian]🪝 Markdown post-processor and CodeMirror decorations (inline marks) 
+- **N8** · the vault index: one FileSummary per note (in memory)
+- **N9** · the editor buffer of the open note, with its undo stack (in memory)
+- **N10** · the hidden editor of a note in reading mode (loaded, not reloaded)
+- **N11** · ⚙️ BRAT, a community plugin that installs releases
+- **N12** · 📄 criticmarkup-<hash>.lock (in $TMPDIR)
+- **N13** · 📁 the test vault in /private/tmp (rebuilt from fixtures)
+- **N14** · Obsidian, the test vault’s own window [obsidian]
+- **N15** · Obsidian for iOS (the iPad) [obsidian]
+- **N16** · 📄 the same note, the iPad copy [track-changes]
+- **N17** · 📄 a note in a vault [track-changes] 🔒 
+- **N18** · 📄 the hold switch (.track-changes-hold)
+- **N19** · 📄 a Sync conflict copy of the note
+- **N20** · 📄 data.json, the plugin settings @person:project
+- **N21** · 📄 community-plugins.json (which plugins are on) @person:project
+- **N22** · 📁 .obsidian/plugins/track-changes/ (main.js, manifest.json, styles.css) @person:project
+- **N23** · 🌐 Obsidian Sync: the vault on its servers
+- **N24** · 💲🤖 🗂️ an editor seat · opus 
+- **N25** · [claude]👁️ obsidian-track-changes-agent watch (under Monitor) 
+- **N26** · ⚙️ 🛡️ obsidian-track-changes-agent (suggest, comment, revise) [claude]@user 
+- **N27** · 📁 intake/ [git]
+- **N28** · 💲🤖 💤🗂️ the lead designer (trackchg-architect-ho2) · opus · high 
+- **N29** · 💲🤖 🪆 a builder · opus 
+- **N30** · the lead designer’s context
+- **N31** · 📄 CLAUDE.md [claude]@project 
+- **N32** · Claude Code [claude]
+- **N33** · 🏗️[claude]🪝▸🔨 watchbill ownership hook (warn only) [claude]@user 
+- **N34** · 🏗️👁️ the board daemon
+- **N35** · 📁 dev-docs/design-board/ (cards) [git]
+- **N36** · 📁 src/, test/, styles.css (a worktree) [git]
+- **N37** · 🏠⚙️ the test suites (npm test, test:webkit)
+- **N38** · 🏠⚙️ scripts/test-vault.sh up, open, shot
+- **N39** · git [git]
+- **N40** · 🏗️[git]🪝▸◉ 🛡️ watchbill-pre-commit (secret scan, lines) [git]@local 
+- **N41** · 🏗️[git]🪝▸📝 🛡️ commit-msg 0.18 (the plugin ships 0.20) [git]@local 
+- **N42** · GIT HISTORY · obsidian-track-changes
+- **N43** · 🌐 umbridge (Forgejo, on-prem)
+- **N44** · 🌐 GitHub: johntrandall/obsidian-track-changes (the fork)
+- **N45** · 🌐 the fork’s GitHub releases (2.3.0-jtr.N)
+- **N46** · 🏠⚙️ scripts/update-open-vaults.sh
+- **N47** · 🕹️ launchd
+- **N48** · 👤🕹️⏰ git-branch-mirror (com.johnrandall.git-branch-mirror) 🕹️@per-user
+
+## Lines
+
+- **E1** · N1 → N17 · 👤[obsidian]✎[track-changes]✅ WRITES accepts [a suggestion, from its card] [without criticmarkup-<hash>.lock]
+- **E2** · N1 → N17 · 👤[obsidian]✎[track-changes]❌ WRITES rejects [a suggestion, from its card]
+- **E3** · N1 → N17 · 👤[obsidian]✎[track-changes]📌 WRITES comment [a reply in a thread]
+- **E4** · N1 → N17 · [obsidian]✋ WRITES · resolved= on a thread’s root
+- **E5** · N1 → N17 · 👤[obsidian]✎[track-changes]✅ WRITES approves [the whole document, no open marks]
+- **E6** · N1 → N20 · [obsidian]✋ WRITES · a setting (author name, colours, panel place)
+- **E7** · N1 → N17 · [obsidian]✎ WRITES text · types in the note [without criticmarkup-<hash>.lock]
+- **E8** · N1 → N18 · [obsidian]✎ WRITES text · creates, later deletes, the hold switch
+- **E9** · N3 → N1 · 📣 NOTIFIES · the pending count in the status bar and the overview
+- **E10** · N2 → N3 · 🚀 STARTS · at load [listed in community-plugins.json]
+- **E11** · N21 → N2 · 📖 READS which plugins are on
+- **E12** · N22 → N2 · 📖 READS main.js, manifest.json, styles.css
+- **E13** · N20 → N3 · 📖 READS the settings (loadSettings)
+- **E14** · N17 → N3 · 📖 READS every note [batched, after onLayoutReady]
+- **E15** · N3 → N8 · ✎ WRITES text · a FileSummary per note with marks
+- **E16** · N2 → N5 · ▶️ RUNS · on modify, create, delete, rename
+- **E17** · N17 → N5 · 📖 READS the changed note
+- **E18** · N5 → N8 · ✎ WRITES text · its counts (summarizeSource)
+- **E19** · N8 → N3 · 📖 READS the index (status bar, overview)
+- **E20** · N2 → N4 · ▶️ RUNS · on a button click
+- **E21** · N9 → N4 · 📖 READS the note’s text [editing mode]
+- **E22** · N17 → N4 · 📖 READS the note through the vault [reading mode]
+- **E23** · N4 → N9 · ✎ WRITES text · the rebased edits (EditorView.dispatch) [editing mode]
+- **E24** · N4 → N17 · ✎ WRITES text · the rebased edits (Vault.process) [reading mode, or not open]
+- **E25** · N2 → N17 · ✎ WRITES text · saves the buffer [about 2 s after the last change] [without criticmarkup-<hash>.lock]
+- **E26** · N2 → N9 · ✎ WRITES text · reloads an external write [editing mode]
+- **E27** · N2 → N6 · ▶️ RUNS · on editor-change, active-leaf-change
+- **E28** · N9 → N6 · 📖 READS the buffer (the panel re-renders, debounced)
+- **E29** · N2 → N7 · ▶️ RUNS · on each render (reading view, a Live Preview table cell, an editor update)
+- **E30** · N9 → N7 · 📖 READS the open note (a table cell’s mark offset)
+- **E31** · N3 → N20 · ✎ WRITES text · the settings (saveSettings)
+- **E32** · N2 → N23 · ✎ WRITES text · uploads the changed note
+- **E33** · N23 → N15 · 📖 READS the changed note
+- **E34** · N15 → N16 · ✎ WRITES text · the iPad copy
+- **E35** · N2 → N19 · ✎ WRITES text · a conflict copy [two devices edited at once]
+- **E36** · N17 → N24 · 📖 READS the marks (list)
+- **E37** · N24 → N26 · ▶️ RUNS · suggest, comment, or revise
+- **E38** · N18 → N26 · 📖 READS whether a hold switch exists (up to the vault root)
+- **E39** · N19 → N26 · 📖 READS whether a conflict copy exists
+- **E40** · N21 → N26 · 📖 READS whether Inkling is on
+- **E41** · N17 → N26 · 📖 READS the note’s mtime [until quiet] ⟳ every second
+- **E42** · N24 → N12 · ✋ WRITES · claims criticmarkup-<hash>.lock [if free, else wait]
+- **E43** · N24 → N17 · 🤖✎[track-changes]💡 WRITES suggestion [signed, with a rationale comment]
+- **E44** · N17 → N26 · 📖 READS the note again [after the verify delay, or exit 3]
+- **E45** · N24 → N12 · ✋ WRITES · releases criticmarkup-<hash>.lock [on exit]
+- **E46** · N26 → N24 · 📨 denied · the write [hold switch on, a conflict copy, or Inkling on]
+- **E47** · N24 → N25 · [claude]🚀 STARTS · watch the note [until a summary, or its timeout]
+- **E48** · N17 → N25 · 📖 READS the note’s mtime [every 10 s, then settled]
+- **E49** · N25 → N24 · 👁️ the human’s new marks · self-armed
+- **E50** · N24 → N17 · 🤖✎[track-changes]📌 WRITES comment [a reply to the human’s comment]
+- **E51** · N24 → N27 · ✎ WRITES text · an intake note (a request, a finding)
+- **E52** · N24 → N28 · [claude]🔔 doorbell · direct: read intake/<note>
+- **E53** · N1 → N28 · [herdr]💬 in its tab
+- **E54** · N35 → N34 · 📖 READS the cards [every pass]
+- **E55** · N27 → N34 · 📖 READS the intake folder [every pass]
+- **E56** · N34 → N28 · [herdr]🚀 STARTS · 👁️ a card or an intake note [💤] · daemon
+- **E57** · N28 → N35 · ✎ WRITES text · a reply on a card
+- **E58** · N1 → N35 · [obsidian]✋ WRITES · drags a card (his verdict)
+- **E59** · N31 → N28 · 📖 READS CLAUDE.md
+- **E60** · N28 → N1 · 📣 NOTIFIES · in its tab: a card is ready
+- **E61** · N28 → N29 · [claude]🚀 STARTS · a builder with its brief, in a worktree [waits]
+- **E62** · N29 → N28 · [claude]↩️ hand-back: built, tested, screenshot looked at
+- **E63** · N29 → N36 · ✎ WRITES text · src/ and test/
+- **E64** · N29 → N37 · ▶️ RUNS · npm test, npm run test:webkit
+- **E65** · N36 → N37 · 📖 READS the build and the tests
+- **E66** · N29 → N38 · ▶️ RUNS · test-vault.sh up, open, shot
+- **E67** · N38 → N13 · ✎ WRITES text · the vault, from test/vault/*.md.fixture
+- **E68** · N38 → N14 · 🚀 STARTS · its own window, on the test vault
+- **E69** · N13 → N14 · 📖 READS the fixtures (and the built plugin)
+- **E70** · N28 → N32 · ▶️ RUNS · a Write or Edit tool call
+- **E71** · N32 → N33 · ▶️ RUNS · ▸🔨 on PreToolUse
+- **E72** · N33 → N30 · ✎ WRITES text · a warning: the path is another seat’s
+- **E73** · N30 → N28 · 📖 READS the warning, in its next step
+- **E74** · N28 → N39 · ▶️ RUNS · watchbill commit (git commit)
+- **E75** · N39 → N40 · ▶️ RUNS · ▸◉ on pre-commit
+- **E76** · N39 → N41 · ▶️ RUNS · ▸📝 on commit-msg
+- **E77** · N41 → N28 · 📨 denied · the commit [commit-msg: no trailer] ⟳ next try
+- **E78** · N28 → N42 · COMMITS · the change, with its trailers [explicit paths]
+- **E79** · N42 → N43 · ⬆️ PUSHES · main and the deployed branch, by the lead designer
+- **E80** · N42 → N44 · ⬆️ PUSHES · the tag 2.3.0-jtr.N, by the lead designer (make release)
+- **E81** · N28 → N45 · ✎ WRITES text · gh release create: main.js, manifest.json, styles.css [the human’s yes, a screenshot pass]
+- **E82** · N28 → N46 · ▶️ RUNS · update-open-vaults.sh <vault>…
+- **E83** · N46 → N22 · ✎ WRITES text · the release’s three files [no window raised, BRAT left as found]
+- **E84** · N46 → N2 · ▶️ RUNS · the obsidian CLI: reload the plugin [the vault is open]
+- **E85** · N45 → N11 · 📖 READS the newest release [in the vaults where it is on]
+- **E86** · N11 → N22 · ✎ WRITES text · the release’s files [in the vaults where it is on]
+- **E87** · N47 → N48 · 🚀 STARTS · ⏰ every 15 min · launchd
+- **E88** · N42 → N43 · ⬆️ PUSHES · every local branch to refs/mirror/susanbones/, by git-branch-mirror
+- **E89** · N48 → N39 · ▶️ RUNS · git push umbridge (every local branch)

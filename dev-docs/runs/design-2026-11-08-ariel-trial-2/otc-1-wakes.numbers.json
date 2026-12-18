@@ -1,0 +1,35 @@
+{
+ "E": {
+  "ARCH>MON#1": 10,
+  "ARCH>SUCC#1": 13,
+  "BOARD>DMN#1": 3,
+  "DMN>ARCH#1": 4,
+  "DMN>ARCH#2": 5,
+  "HU>ARCH#1": 1,
+  "HU>BOARD#1": 2,
+  "INTAKE>ARCH#1": 8,
+  "MON>ARCH#1": 12,
+  "OTH>ARCH#1": 7,
+  "OTH>ARCH#2": 9,
+  "OTH>INTAKE#1": 6,
+  "SRC>MON#1": 11,
+  "SUCC>ARCH#1": 14
+ },
+ "G": {
+  "ext": 2,
+  "sess": 1
+ },
+ "N": {
+  "ARCH": 8,
+  "BOARD": 3,
+  "DMN": 10,
+  "HU": 2,
+  "INTAKE": 5,
+  "MON": 9,
+  "OTH": 4,
+  "SRC": 6,
+  "SUCC": 7,
+  "TITLE": 1
+ },
+ "retired": {}
+}

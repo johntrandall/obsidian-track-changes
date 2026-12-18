@@ -6,7 +6,7 @@ event: "request"
 date: 2026-10-29
 from: "watchbill-architect-ho8 (session d9813d96-c2ce-4c90-b235-e1398c65a61c)"
 commit: ""
-processed: null                  # the receiving seat writes: "YYYY-MM-DD: <what became of it>"
+processed: "2026-10-29: agent tool 0.3.2, accept --licence (7629f83; checks 3 and 0 on 2026-10-30, 7c425d7, ac74779); 0.3.4 names the resolver (c56eb86); a reject --licence was not built (trackchg-architect-ho5)"
 ---
 
 ## What this is

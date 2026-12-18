@@ -6,7 +6,7 @@ event: "request"
 date: 2026-10-29
 from: "watchbill-architect-ho8 (session d9813d96-c2ce-4c90-b235-e1398c65a61c)"
 commit: ""
-processed: null                  # the receiving seat writes: "YYYY-MM-DD: <what became of it>"
+processed: "2026-11-02: John answered \"You can ship freely now in uh auto release mode\" (decisions.md, a034ac5); card 2026-10-29-ship-updates-without-asking-narrowed applied 2026-11-06 (bfa5e2a); switch set again on his word 2026-12-17 (c28fb7c) (trackchg-architect-ho5)"
 ---
 
 ## What this is

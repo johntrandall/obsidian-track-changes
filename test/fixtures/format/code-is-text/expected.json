@@ -1,0 +1,163 @@
+{
+ "about": "Expected marks and fingerprint of each note, computed by the Track Changes plugin's own src/parser.ts and src/approval.ts (esbuild bundle) on the same bytes. marks: kind, from, to (UTF-16 offsets; the notes are ASCII). open_marks: openMarkCount. Entries with \"format2_rule\" are pinned to an otc format 2 rule ahead of the plugin's fix and differ from the plugin today: crlf-indented-block.md (otc format 2: a CRLF line holding only spaces or tabs before its \\r is blank, so the indented block is found on a CRLF note read raw; the plugin's findIndentedCodeRegions tested /^[ \\t]*$/ on the raw line and counted 4 marks, open 4).",
+ "notes": {
+  "crlf-fence.md": {
+   "marks": [
+    {
+     "kind": "addition",
+     "from": 21,
+     "to": 30
+    },
+    {
+     "kind": "comment",
+     "from": 72,
+     "to": 82
+    }
+   ],
+   "base_text": "# CRLF fence\n\nReal  here.\n\n```\n{>>quoted<<}\n```\n\nAfter .",
+   "base_hash": "sha256:3e4c8ba26b5d5afd",
+   "proposed_hash": "sha256:71ce794884006a20",
+   "open_marks": 2
+  },
+  "crlf-indented-block.md": {
+   "marks": [
+    {
+     "kind": "addition",
+     "from": 37,
+     "to": 56
+    },
+    {
+     "kind": "deletion",
+     "from": 156,
+     "to": 169
+    }
+   ],
+   "base_text": "# CRLF indented code\n\nProse with a  here.\n\n    {>>indented four spaces: code, not a comment<<}\n    {++also code++}\n\nBack to prose removed text.",
+   "base_hash": "sha256:b337d434b7e02cba",
+   "proposed_hash": "sha256:de25c1b11a2d417c",
+   "open_marks": 2,
+   "format2_rule": "crlf-blank-line"
+  },
+  "fence-backticks.md": {
+   "marks": [
+    {
+     "kind": "addition",
+     "from": 16,
+     "to": 68
+    },
+    {
+     "kind": "comment",
+     "from": 139,
+     "to": 157
+    }
+   ],
+   "base_text": "# Fence\n\nBefore  the fence.\n\n```\n{++quoted addition++}\n{>>quoted comment<<}\n```\n\nAfter  the fence.\n\n````md\n```\n{--nested fence text--}\n```\n{>>still code<<}\n````\n\nEnd.",
+   "base_hash": "sha256:6c8384725bfef155",
+   "proposed_hash": "sha256:02f5ee5ab9c96cc7",
+   "open_marks": 2
+  },
+  "fence-tildes.md": {
+   "marks": [
+    {
+     "kind": "highlight",
+     "from": 88,
+     "to": 98
+    },
+    {
+     "kind": "comment",
+     "from": 98,
+     "to": 108
+    }
+   ],
+   "base_text": "# Tilde fence\n\n~~~text\n{author=\"Claude (editor)\" date=\"2026-12-11\"++quoted++}\n~~~\n\nReal mark outside.\n\n  ~~~\n  {>>indented fence, still code<<}\n  ~~~",
+   "base_hash": "sha256:36f4baae6bb813c7",
+   "proposed_hash": "sha256:36f4baae6bb813c7",
+   "open_marks": 1
+  },
+  "fence-unclosed.md": {
+   "marks": [
+    {
+     "kind": "addition",
+     "from": 31,
+     "to": 83
+    }
+   ],
+   "base_text": "# Unclosed fence\n\nReal before: .\n\n```\n{>>quoted, and the fence never closes<<}\n\n{++so everything after it is code++}",
+   "base_hash": "sha256:ccc045e17f5e6295",
+   "proposed_hash": "sha256:93fd089f31cddd6b",
+   "open_marks": 1
+  },
+  "indented-block.md": {
+   "marks": [
+    {
+     "kind": "comment",
+     "from": 32,
+     "to": 52
+    },
+    {
+     "kind": "deletion",
+     "from": 132,
+     "to": 145
+    }
+   ],
+   "base_text": "# Indented code\n\nParagraph with  here.\n\n    {++indented four spaces: code++}\n    {>>also code<<}\n\nBack to prose removed text.",
+   "base_hash": "sha256:a0fe1b947303f943",
+   "proposed_hash": "sha256:1b2c80d99a4c373e",
+   "open_marks": 2
+  },
+  "inline-double.md": {
+   "marks": [
+    {
+     "kind": "comment",
+     "from": 82,
+     "to": 89
+    },
+    {
+     "kind": "highlight",
+     "from": 108,
+     "to": 125
+    },
+    {
+     "kind": "comment",
+     "from": 125,
+     "to": 145
+    }
+   ],
+   "base_text": "# Double backticks\n\nQuoted with two backticks: ``{++not an addition++}`` and ``a `` b`` here.\n\nReal: highlighted after.",
+   "base_hash": "sha256:02d9b4280c74af40",
+   "proposed_hash": "sha256:02d9b4280c74af40",
+   "open_marks": 2
+  },
+  "inline-single.md": {
+   "marks": [
+    {
+     "kind": "addition",
+     "from": 28,
+     "to": 87
+    }
+   ],
+   "base_text": "# Inline code\n\nA real mark  and a quoted one `{>>not a comment<<}` in backticks.\n\nAnother quoted one: `{author=\"Claude (editor)\" date=\"2026-12-11\"--gone--}` stays text.",
+   "base_hash": "sha256:222c2390a6c2e359",
+   "proposed_hash": "sha256:068e53255878294f",
+   "open_marks": 1
+  },
+  "straddle-edge.md": {
+   "marks": [
+    {
+     "kind": "addition",
+     "from": 220,
+     "to": 282
+    },
+    {
+     "kind": "addition",
+     "from": 320,
+     "to": 389
+    }
+   ],
+   "base_text": "# Straddling a code span edge\n\nOpens in prose, closes in code: {author=\"Claude (editor)\" date=\"2026-12-11\"++start `code ++}` tail.\n\nOpens in code, closes in prose: `code {++ end` more ++} tail.\n\nWhole mark wraps a span:  done.\n\nA mark holding a quoted mark:  done.",
+   "base_hash": "sha256:2d1c31e75290b5b7",
+   "proposed_hash": "sha256:1dc9377a93682e46",
+   "open_marks": 2
+  }
+ }
+}

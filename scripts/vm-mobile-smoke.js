@@ -90,10 +90,11 @@
     const texts = (s) => [...el.querySelectorAll(s)].map((b) => b.textContent.trim());
     return {
       counts: q(".tc-header-counts") ? q(".tc-header-counts").textContent : null,
-      resolvedTitle: q(".tc-resolved-title") ? q(".tc-resolved-title").textContent : null,
-      resolvedFolded: !!q(".tc-resolved-section-folded"),
+      shows: texts(".tc-show-row .tc-switch-label"),
+      hidden: q(".tc-hidden-line > span:not(.tc-switch-icon)") ? q(".tc-hidden-line > span:not(.tc-switch-icon)").textContent : null,
       decide: el.querySelectorAll(".tc-card-decide").length,
-      buttons: texts(".tc-header-actions button:not(.tc-btn-approve)"),
+      // The "⋯" menu button has an icon and no text.
+      buttons: [...el.querySelectorAll(".tc-header-actions button")].map((b) => b.textContent.trim() || "⋯"),
       approve: q(".tc-btn-approve") ? q(".tc-btn-approve").textContent : null,
       ackBadges: texts(".tc-status-acknowledged"),
       resolvedBadges: texts(".tc-status-resolved"),
@@ -204,8 +205,8 @@
       let p = await waitPanel(ini.counts);
       await shot("panel-initial");
       check("initial", "header counts", p && p.counts === ini.counts, ini.counts, p && p.counts);
-      check("initial", "Resolved fold title", p && p.resolvedTitle === ini.resolvedTitle, ini.resolvedTitle, p && p.resolvedTitle);
-      check("initial", "Resolved fold starts folded", p && p.resolvedFolded === ini.resolvedFolded, ini.resolvedFolded, p && p.resolvedFolded);
+      check("initial", "Show switches", p && JSON.stringify(p.shows) === JSON.stringify(ini.shows), ini.shows, p && p.shows);
+      check("initial", "hidden line", p && p.hidden === ini.hidden, ini.hidden, p && p.hidden);
       check("initial", "Accept/Reject blocks (one per suggestion)", p && p.decide === ini.decide, ini.decide, p && p.decide);
       check("initial", "header buttons", p && JSON.stringify(p.buttons) === JSON.stringify(ini.buttons), ini.buttons, p && p.buttons);
       check("initial", "acknowledged badge", p && ini.badges.acknowledged.every((t) => p.ackBadges.includes(t)), ini.badges.acknowledged, p && p.ackBadges);
@@ -213,14 +214,17 @@
       const u = usable();
       check("initial", "panel and its buttons fit the window", u.ok, "panel >= 200px wide, no button outside the window", u);
 
-      // Open the Resolved fold and look at it.
-      const rh = panelEl() && panelEl().querySelector(".tc-resolved-header");
-      if (rh) {
-        rh.click();
-        await sleep(300);
-        await shot("panel-resolved-open");
-        check("initial", "Resolved fold opens", !panelEl().querySelector(".tc-resolved-section-folded"), "unfolded", panelEl().querySelector(".tc-resolved-section-folded") ? "still folded" : "unfolded");
-        rh.click();
+      // Show the resolved comments (writes otc_show), look, and hide them again (removes it).
+      const rr = panelEl() && panelEl().querySelector(".tc-show-row");
+      if (rr) {
+        rr.click();
+        await sleep(900);
+        await shot("panel-resolved-shown");
+        check("initial", "Resolved comments shown", !!panelEl().querySelector(".tc-resolved-heading"), "heading shown", panelEl().querySelector(".tc-resolved-heading") ? "shown" : "absent");
+        panelEl().querySelector(".tc-show-row").click();
+        await sleep(900);
+        const back = await app.vault.read(file());
+        check("initial", "hiding again removes otc_show", !/otc_show/.test(back), "no otc_show", /otc_show/.test(back) ? "present" : "absent");
       }
 
       // ---- the pending overview ----
@@ -274,6 +278,13 @@
           if (!btn) continue;
           btn.click();
           await sleep(500);
+          if (st.menuItem) {
+            const item = [...document.querySelectorAll(".menu .menu-item")].find((m) => m.textContent.trim() === st.menuItem);
+            check(st.name, `menu item "${st.menuItem}" offered`, !!item, st.menuItem, item ? "found" : "absent");
+            if (!item) continue;
+            item.click();
+            await sleep(500);
+          }
           await shot(`${st.name}-confirm`);
           const ok = document.querySelector(".modal-container .tc-confirm-buttons button.mod-warning");
           check(st.name, "confirmation asks first", !!ok && ok.textContent.trim() === st.confirm, st.confirm, ok && ok.textContent);
@@ -285,7 +296,7 @@
           await showPanel();
           const p0 = await waitPanel();
           await shot(`${st.name}-before`);
-          check(st.name, "Approve button shown for review: whole", p0 && p0.approve === e.approveButton, e.approveButton, p0 && p0.approve);
+          check(st.name, "Approve button shown", p0 && p0.approve === e.approveButton, e.approveButton, p0 && p0.approve);
           const btn = panelEl() && panelEl().querySelector(".tc-btn-approve");
           if (btn) {
             btn.click();
@@ -304,7 +315,8 @@
         await showPanel();
         await shot(st.name);
         check(st.name, "header counts", p2 && p2.counts === e.counts, e.counts, p2 && p2.counts, st.knownIssue);
-        check(st.name, "Resolved fold title", p2 && p2.resolvedTitle === e.resolvedTitle, e.resolvedTitle, p2 && p2.resolvedTitle);
+        check(st.name, "Show switches", p2 && JSON.stringify(p2.shows) === JSON.stringify(e.shows), e.shows, p2 && p2.shows);
+        check(st.name, "hidden line", p2 && p2.hidden === e.hidden, e.hidden, p2 && p2.hidden);
         check(st.name, "Accept/Reject blocks", p2 && p2.decide === e.decide, e.decide, p2 && p2.decide);
         if (e.buttons) check(st.name, "header buttons", p2 && JSON.stringify(p2.buttons) === JSON.stringify(e.buttons), e.buttons, p2 && p2.buttons);
         for (const c of e.contains || []) check(st.name, `note contains ${c}`, toRegex(c).test(live), c, toRegex(c).test(live) ? "found" : "not found");

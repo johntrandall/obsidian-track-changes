@@ -19,7 +19,7 @@ async function loadTs(rel) {
   return await import("data:text/javascript;base64," + Buffer.from(code).toString("base64"));
 }
 
-const { baseText, textHash, stripStatusLine, openMarkCount, openReviewCounts, approvalStamp, buildAnchor, approvalState, describeApproval, readApprovalFrontmatter } =
+const { baseText, textHash, stripStatusLine, openMarkCount, openReviewCounts, approvalStamp, approveText, acceptKeepText, approvalState, approvalBox, describeApproval, displayStamp, blockReason, readApprovalFrontmatter } =
   await loadTs("../src/approval.ts");
 
 let failed = 0;
@@ -78,41 +78,97 @@ await test("resolved comments never block approval; unresolved and agent-acknowl
   assert.equal(openMarkCount('x {++a++}{resolved="2026-10-23">>why<<} y'), 1);
 });
 
-await test("the stamp has seconds and a numeric offset; the anchor is pending on the sha", async () => {
+await test("the stamp has seconds and a numeric offset; Approve writes otc format 2 and no status", async () => {
   assert.match(approvalStamp(new Date(2026, 9, 22, 13, 20, 0)), /^2026-10-22T13:20:00[+-]\d{2}:\d{2}$/);
-  const a = await buildAnchor("---\nreview: whole\n---\n# T\n\nbody", "John", "track-changes panel");
-  assert.equal(a.status, "accepted");
-  assert.equal(a.approved_sha, "pending");
-  assert.equal(a.approved_whole_sha, "pending");
-  assert.equal(a.approved_hash, await textHash("# T\n\nbody"));
-  assert.equal((await buildAnchor("x", "", "v")).approved_by, "You");
+  const r = approveText("---\nreview: whole\nstatus: draft\n---\n# T\n\nbody", { by: "John", via: "track-changes panel" });
+  assert.ok(r.ok);
+  assert.equal(r.hash, await textHash("# T\n\nbody"));
+  assert.match(r.text, /^---\nstatus: draft\notc_approved_by: John\notc_approved_at: "[^"]+"\notc_approved_via: track-changes panel\notc_approved_hash: "sha256:[0-9a-f]{16}"\notc_mode: tracked\n---\n# T\n\nbody$/);
+  assert.ok(!/otc_approved_sha|review:|status: accepted/.test(r.text));
+  assert.match(approveText("x", { by: "", via: "v" }).text, /otc_approved_by: You/);
+  // A note with no frontmatter gets one; ignore and unknown modes stay as they are.
+  assert.match(approveText("plain", { by: "J", via: "v" }).text, /^---\notc_approved_by: J\n[\s\S]*otc_mode: tracked\n---\nplain$/);
+  assert.match(approveText("---\notc_mode: Frozen\n---\nx", { by: "J", via: "v" }).text, /otc_mode: Frozen\n/);
+  assert.ok(!/tracked/.test(approveText("---\notc_mode: Frozen\n---\nx", { by: "J", via: "v" }).text));
+  // Refused while work is open; the reason names what blocks.
+  const refused = approveText("a {++b++} {>>c<<}\n\nq {>>open<<} {==h==}", { by: "J", via: "v" });
+  assert.equal(refused.ok, false);
+  assert.equal(refused.reason, "Resolve 1 comment; decide 1 suggestion. Highlights don't block.");
+  assert.equal(blockReason({ suggestions: 0, comments: 0 }), null);
+  assert.equal(blockReason({ suggestions: 2, comments: 0 }), "Decide 2 suggestions. Highlights don't block.");
 });
 
-await test("approval indicator: unapproved, clean, delta-open, dirty, needs-review (same order as the tool's drift)", async () => {
+await test("Accept and keep approved: accept plus re-stamp in one write, refused when the base changed", async () => {
+  const note = approveText("# T\n\nPlain text.", { by: "J", via: "track-changes panel" }).text;
+  const withSugg = note.replace("Plain text.", "Plain text{++, more++}.");
+  const from = withSugg.indexOf("{++");
+  const edit = { from, to: from + "{++, more++}".length, insert: ", more", expected: "{++, more++}" };
+  const r = acceptKeepText(withSugg, [edit], { by: "J" });
+  assert.ok(r.ok);
+  assert.match(r.text, /Plain text, more\.$/);
+  assert.match(r.text, /otc_approved_via: accept-keep/);
+  assert.equal(r.hash, await textHash("# T\n\nPlain text, more."));
+  const st = await approvalState(r.text);
+  assert.equal(st.state, "clean");
+  // The base changed since approval: refused, nothing written.
+  const dirty = withSugg.replace("# T", "# T2");
+  assert.equal(acceptKeepText(dirty, [{ ...edit, from: edit.from + 1, to: edit.to + 1 }], { by: "J" }).ok, false);
+  // No approval: refused.
+  assert.equal(acceptKeepText("a {++b++}", [{ from: 2, to: 9, insert: "b", expected: "{++b++}" }], { by: "J" }).ok, false);
+});
+
+await test("approval states and the box: unapproved, requested, clean, delta-open, dirty", async () => {
   const body = "# T\n\nThe body {resolved=\"2026-10-23\">>done<<} text.\n";
   const hash = await textHash(baseText(body));
   const fm = (extra = "") =>
-    `---\ntitle: X\napproved_by: John Randall\napproved_at: 2026-10-23T15:42:51-04:00\napproved_via: track-changes panel\napproved_hash: ${hash}\napproved_sha: pending\n${extra}---\n`;
+    `---\ntitle: X\notc_approved_by: John Randall\notc_approved_at: "2026-10-23T15:42:51-04:00"\notc_approved_via: track-changes panel\notc_approved_hash: "${hash}"\n${extra}---\n`;
   let st = await approvalState(body);
   assert.equal(st.state, "unapproved"); assert.equal(describeApproval(st), null);
+  let box = approvalBox(st);
+  assert.deepEqual([box.tone, box.title, box.primary, box.withdraw], ["none", "Not approved", "approve", false]);
+  st = await approvalState("---\nreview: whole\n---\n" + body);
+  box = approvalBox(st);
+  assert.deepEqual([box.tone, box.title, box.sub, box.primary], ["requested", "Review requested", "Read the whole note, then approve", "approve"]);
   st = await approvalState(fm() + body);
   assert.equal(st.state, "clean");
-  assert.equal(describeApproval(st), "Approved 2026-10-23 15:42 by John Randall · unchanged since · not yet committed");
-  st = await approvalState(fm().replace("approved_sha: pending", "approved_sha: abc1234") + body);
-  assert.equal(describeApproval(st), "Approved 2026-10-23 15:42 by John Randall · unchanged since");
+  box = approvalBox(st);
+  assert.deepEqual([box.tone, box.primary, box.withdraw, box.acceptKeep], ["approved", null, true, true]);
+  assert.equal(box.sub, "23 Oct 2026, 15:42, by John Randall · unchanged");
   st = await approvalState(fm() + body.replace("The body", "The body{++ more++}"));
   assert.equal(st.state, "delta-open"); assert.equal(st.openMarks, 1);
-  assert.match(describeApproval(st), /unchanged, 1 open since/);
+  assert.match(approvalBox(st).sub, /1 suggestion waiting; the approval holds until you accept one$/);
   st = await approvalState(fm() + body.replace("text.", "text, edited."));
   assert.equal(st.state, "dirty");
-  assert.equal(describeApproval(st), "Changed since approval (2026-10-23 15:42 by John Randall)");
+  box = approvalBox(st);
+  assert.deepEqual([box.tone, box.title, box.primary, box.seeWhatChanged, box.acceptKeep], ["changed", "Changed since approval", "approve-again", true, false]);
+  assert.equal(box.sub, "Approved 23 Oct 2026, 15:42, by John Randall; the text differs now");
   st = await approvalState(fm("review: whole\n") + body);
   assert.equal(st.state, "needs-review");
-  assert.match(describeApproval(st), /^Last approved 2026-10-23 15:42 by John Randall/);
-  // Quoted values and trailing comments read as the tool writes them.
+  assert.equal(approvalBox(st).tone, "requested");
+  // Version 1 keys still read; version 2 wins per key.
+  const v1 = `---\napproved_by: Old\napproved_at: 2026-10-01\napproved_hash: ${hash}\notc_approved_by: New\n---\n` + body;
+  assert.equal(readApprovalFrontmatter(v1).approvedBy, "New");
+  assert.equal((await approvalState(v1)).state, "clean");
   assert.equal(readApprovalFrontmatter('---\napproved_by: "John Randall"   # who\n---\nx').approvedBy, "John Randall");
+  assert.equal(displayStamp("2026-12-11T14:25:00-05:00"), "11 Dec 2026, 14:25");
+  assert.equal(displayStamp("2026-12-11"), "11 Dec 2026");
 });
 
+// q-references: the agent tool's 14 shared vectors (tests/fixtures/approval/q-references.json, copied verbatim).
+const qref = JSON.parse(readFileSync(resolve(fixtureDir, "q-references.json"), "utf8"));
+await test(`q-references: all ${qref.vectors.length} vectors match the tool's base text and hashes`, async () => {
+  assert.equal(qref.vectors.length, 14);
+  for (const v of qref.vectors) {
+    assert.equal(baseText(v.input), v.base_text, `${v.name}: base_text`);
+    assert.equal(await textHash(baseText(v.input)), v.base_hash, `${v.name}: base_hash`);
+    assert.equal(baseText(v.input, true), v.proposed_text, `${v.name}: proposed_text`);
+    assert.equal(await textHash(baseText(v.input, true)), v.proposed_hash, `${v.name}: proposed_hash`);
+    if (v.without_references !== undefined) {
+      assert.equal(baseText(v.without_references), v.base_text, `${v.name}: hash-neutral`);
+      assert.equal(baseText(v.without_references, true), v.proposed_text, `${v.name}: hash-neutral (proposed)`);
+    }
+  }
+});
 
 if (failed > 0) {
   console.log(`approval.test.mjs: ${failed} failed`);

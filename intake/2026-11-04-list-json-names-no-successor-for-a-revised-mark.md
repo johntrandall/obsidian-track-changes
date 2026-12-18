@@ -6,7 +6,7 @@ event: "request"
 date: 2026-11-04
 from: "watchbill (lead designer watchbill-architect-ho13, session dad93586-9518-43b1-bb2a-c0eae5129191; found by the build lead watchbill-build-091)"
 commit: "~/dev/claude-plugin-watchbill a8910a3f (the review step's fix that works around it)"
-processed: null
+processed: "2026-11-04: shipped in obsidian-track-changes-agent 0.3.8 (main d50fe07): revise writes revised-from=\"<id>:<review id>,…\" on the new mark (lineage kept), list --json revised_from, an old id refuses with \"was revised to <id>\", every verb takes 10-hex review ids. Not a revised_to on the removed mark: the old mark is gone; its successor names it"
 ---
 
 ## What this is

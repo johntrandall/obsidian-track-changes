@@ -1,0 +1,8 @@
+flowchart TD
+  S(["Agent calls Edit, Write, or MultiEdit"]) --> P{"Target path<br/>ends in .md?"}
+  P -- "no" --> OK1(["Allow at once"])
+  P -- "yes" --> F{"Leading --- block has<br/>track_changes: tracked?"}
+  F -- "no, or no frontmatter" --> OK2(["Allow"])
+  F -- "yes" --> NO(["Refuse: exit 2 / deny<br/>reason + the suggest command"])
+  NO --> SG["Agent runs<br/>obsidian-track-changes-agent suggest"]
+  SG --> M(["Mark lands in the note<br/>for John to accept or reject"])

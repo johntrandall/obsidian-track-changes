@@ -840,31 +840,12 @@ body {
 .tc-status-resolved {
   color: var(--text-success, var(--text-muted));
 }
-.tc-resolved-section {
-  margin-top: 8px;
+.tc-resolved-heading {
+  color: var(--text-muted);
+  font-size: 0.8em;
   border-top: 1px solid var(--background-modifier-border);
   padding-top: 6px;
-}
-.tc-resolved-header {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  color: var(--text-muted);
-  font-size: 0.85em;
-  user-select: none;
-}
-.tc-resolved-header:hover {
-  color: var(--text-normal);
-}
-.tc-resolved-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
-}
-.tc-resolved-section-folded .tc-resolved-body {
-  display: none;
+  margin-top: 4px;
 }
 
 /* ---- Vault overview: whole-review group ---- */
@@ -887,10 +868,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.tc-btn-approve {
-  color: var(--text-success, var(--text-accent));
-  font-weight: 600;
-}
 .tc-status-whole {
   color: var(--text-accent);
 }
@@ -898,15 +875,168 @@ body {
   align-items: center;
 }
 
-/* Approval indicator in the review panel header (approval anchor in frontmatter). */
-.tc-approval {
+/* ---- Review panel v2 (dev-docs/design/review-panel-v2.md) ---- */
+
+/* Read by screen readers only (the panel's aria-live status). */
+.tc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The approval box: always first; a 3 px left bar shows the state. */
+.tc-approval-box {
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.tc-tone-requested { border-left-color: var(--color-purple, var(--text-accent)); }
+.tc-tone-approved { border-left-color: var(--color-green, var(--text-success)); }
+.tc-tone-changed { border-left-color: var(--color-orange, var(--text-warning)); }
+.tc-approval-status {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.tc-approval-icon { display: inline-flex; margin-top: 2px; color: var(--text-muted); }
+.tc-approval-icon svg { width: 15px; height: 15px; }
+.tc-tone-requested .tc-approval-icon, .tc-tone-requested .tc-approval-title { color: var(--color-purple, var(--text-accent)); }
+.tc-tone-approved .tc-approval-icon, .tc-tone-approved .tc-approval-title { color: var(--color-green, var(--text-success)); }
+.tc-tone-changed .tc-approval-icon, .tc-tone-changed .tc-approval-title { color: var(--color-orange, var(--text-warning)); }
+.tc-approval-title { font-weight: 600; }
+.tc-tone-none .tc-approval-title { color: var(--text-muted); }
+.tc-approval-sub {
   font-size: var(--font-ui-smaller);
-  margin-top: 2px;
   color: var(--text-muted);
 }
-.tc-approval-clean::before { content: "✓ "; color: var(--text-success, var(--text-accent)); }
-.tc-approval-clean { color: var(--text-success, var(--text-normal)); }
-.tc-approval-delta-open::before { content: "✓ "; color: var(--text-muted); }
-.tc-approval-dirty::before { content: "⚠ "; }
-.tc-approval-dirty { color: var(--text-warning, var(--text-error)); font-weight: 600; }
-.tc-approval-needs-review { color: var(--text-accent); }
+/* One button row, fixed positions: primary left, Withdraw right. */
+.tc-approval-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tc-approval-left {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tc-btn-approve.mod-cta { font-weight: 600; }
+/* Greyed, not disabled: the tooltip stays and a click still explains. */
+.tc-btn-approve.tc-approve-blocked {
+  background: var(--background-modifier-border);
+  color: var(--text-muted);
+  box-shadow: none;
+  cursor: help;
+}
+.tc-withdraw {
+  margin-left: auto;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-muted);
+  text-decoration: underline;
+  padding: 2px 2px;
+  font-size: var(--font-ui-smaller);
+}
+.tc-withdraw:hover { color: var(--text-normal); }
+.tc-approve-reason {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.tc-approve-reason:hover { color: var(--text-normal); text-decoration: underline; }
+
+/* A switch row: label at normal contrast whether on or off; the whole row is the target. */
+.tc-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+  cursor: pointer;
+}
+.is-mobile .tc-switch-row { min-height: 44px; }
+.tc-switch-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+}
+.tc-switch-icon { display: inline-flex; color: var(--text-muted); }
+.tc-switch-icon svg { width: 14px; height: 14px; }
+.tc-mode-row { border-top: 1px solid var(--background-modifier-border); padding-top: 4px; }
+.tc-mode-unknown { cursor: default; }
+.tc-mode-note { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+
+/* Counts line and bulk row. */
+.tc-panel > .tc-header-counts { margin: 4px 0 2px; }
+.tc-bulk-more { margin-left: auto; }
+
+/* Show in this panel. */
+.tc-show-box {
+  margin: 8px 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.tc-show-heading {
+  font-size: 0.72em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.tc-hidden-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: 6px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+.tc-hidden-show { margin-left: auto; }
+
+/* Cards told apart by type: one left-bar colour each (wins over the author hue). */
+.tc-card.tc-card-thread { border-left: 3px solid var(--color-blue, var(--interactive-accent)); }
+.tc-card.tc-card-suggestion { border-left: 3px solid var(--color-orange, #e3b400); }
+.tc-card.tc-card-highlight { border-left: 3px solid rgba(var(--tc-highlight-rgb), 0.9); }
+.tc-card:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
+/* The Resolved chip: neutral grey. */
+.tc-status-resolved { color: var(--text-muted); }
+.tc-accept-keep-row { display: flex; justify-content: flex-end; }
+.tc-btn-accept-keep { color: var(--color-green, var(--text-success)); }
+
+.tc-notice-undo { margin-left: 8px; }
+
+/* See what changed: the read-only diff view. */
+.tc-approval-diff { padding: 12px 16px; }
+.tc-diff-view-title { font-weight: 600; font-size: 1.05em; }
+.tc-diff-view-sub, .tc-diff-view-summary { color: var(--text-muted); font-size: var(--font-ui-small); margin-top: 4px; }
+.tc-diff-view-missing {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: 6px;
+}
+.tc-diff-view-body { margin-top: 12px; font-family: var(--font-text); }
+.tc-dv-line { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1px 6px; }
+.tc-dv-sign { display: inline-block; width: 1.2em; color: var(--text-faint); }
+.tc-dv-added { background: rgba(var(--tc-add-rgb), 0.12); }
+.tc-dv-removed { background: rgba(var(--tc-del-rgb), 0.12); }
+.tc-dv-word-added { background: rgba(var(--tc-add-rgb), 0.35); border-radius: 2px; }
+.tc-dv-word-removed { background: rgba(var(--tc-del-rgb), 0.35); border-radius: 2px; text-decoration: line-through; }

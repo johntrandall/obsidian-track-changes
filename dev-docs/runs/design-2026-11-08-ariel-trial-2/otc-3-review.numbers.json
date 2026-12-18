@@ -1,0 +1,35 @@
+{
+ "E": {
+  "HU>NOTE#1": 10,
+  "HU>NOTE#2": 11,
+  "HU>NOTE#3": 12,
+  "HU>NOTE#4": 13,
+  "HU>NOTE#5": 15,
+  "NOTE>OTH#1": 17,
+  "NOTE>PLUG#1": 9,
+  "OTH>NOTE#1": 3,
+  "OTH>NOTE#2": 4,
+  "OTH>NOTE#3": 6,
+  "OTH>NOTE#4": 8,
+  "OTH>NOTE#5": 18,
+  "OTH>TOOL#1": 1,
+  "OTH>WBCARD#1": 7,
+  "PLUG>HU#1": 16,
+  "PLUG>NOTE#1": 14,
+  "TOOL>OTH#1": 2,
+  "WBCARD>TOOL#1": 5
+ },
+ "G": {
+  "ext": 1
+ },
+ "N": {
+  "HU": 5,
+  "NOTE": 3,
+  "OTH": 2,
+  "PLUG": 7,
+  "TITLE": 1,
+  "TOOL": 6,
+  "WBCARD": 4
+ },
+ "retired": {}
+}

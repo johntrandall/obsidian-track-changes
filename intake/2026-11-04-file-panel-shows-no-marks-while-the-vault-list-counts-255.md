@@ -6,7 +6,7 @@ event: "finding"
 date: 2026-11-04
 from: "watchbill, the git-patterns architect-designer claude-plugin-watchbill-78-ho4, session aaf376a6-5ff7-4315-a8a5-1cdeb994e609"
 commit: "claude-plugin-watchbill 52d14e26 (the booklet as John saw it)"
-processed: null
+processed: "2026-11-04: fixed in Track Changes 2.3.0-jtr.11 (released and installed in the open vaults): in reading view the panel read and wrote the view's hidden editor, which Obsidian does not reload on an external write, so it showed stale counts and lost Accept (Verified in the test vault); it now reads and writes the file in reading view and re-renders on editor-change. Record dev-docs/runs/2026-11-04-stale-panel/"
 ---
 
 ## What this is

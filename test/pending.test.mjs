@@ -69,14 +69,14 @@ assert.equal(markCount({ suggestions: 0, comments: 0, highlights: 0, reviewWhole
 
 // ---- frontmatter review flag (watchbill review-modes contract) ----
 
-assert.deepEqual(readReviewFrontmatter("no frontmatter {>>c<<}"), { review: null, approvedAt: null, ignore: false });
+assert.deepEqual(readReviewFrontmatter("no frontmatter {>>c<<}"), { review: null, approvedAt: null, ignore: false, modeKey: "otc_mode" });
 assert.deepEqual(
   readReviewFrontmatter('---\ntitle: X\nreview: Whole   # set by watchbill\napproved_at: "2026-10-22T13:20:00-04:00"\nopen_marks: 6\n---\nbody'),
-  { review: "whole", approvedAt: "2026-10-22T13:20:00-04:00", ignore: false },
+  { review: "whole", approvedAt: "2026-10-22T13:20:00-04:00", ignore: false, modeKey: "otc_mode" },
 );
-assert.deepEqual(readReviewFrontmatter("---\nreview: delta\n---\n"), { review: "delta", approvedAt: null, ignore: false });
+assert.deepEqual(readReviewFrontmatter("---\nreview: delta\n---\n"), { review: "delta", approvedAt: null, ignore: false, modeKey: "otc_mode" });
 // Unterminated frontmatter is not frontmatter.
-assert.deepEqual(readReviewFrontmatter("---\nreview: whole\nbody"), { review: null, approvedAt: null, ignore: false });
+assert.deepEqual(readReviewFrontmatter("---\nreview: whole\nbody"), { review: null, approvedAt: null, ignore: false, modeKey: "otc_mode" });
 // A flagged note with no marks is pending (one item); delta is the plugin's own business and adds nothing.
 const flagged = summarizeSource("---\nreview: whole\napproved_at: 2026-10-01\n---\nclean prose");
 assert.equal(flagged.reviewWhole, true);
@@ -116,12 +116,12 @@ assert.equal(readReviewFrontmatter("---\ntrack_changes: ignore\nno closing fence
 // Windows line endings read the same (every key, not only this one).
 assert.deepEqual(
   readReviewFrontmatter("---\r\ntrack_changes: ignore\r\nreview: whole\r\napproved_at: 2026-10-01\r\n---\r\nbody"),
-  { review: "whole", approvedAt: "2026-10-01", ignore: true },
+  { review: "whole", approvedAt: "2026-10-01", ignore: true, modeKey: "track_changes" },
 );
 // The other keys still read beside it.
 assert.deepEqual(
   readReviewFrontmatter("---\ntrack_changes: ignore\nreview: whole\n---\n"),
-  { review: "whole", approvedAt: null, ignore: true },
+  { review: "whole", approvedAt: null, ignore: true, modeKey: "track_changes" },
 );
 
 // summarizeSource: ignored, every count zero, nothing pending, even with review: whole.
@@ -152,7 +152,15 @@ assert.equal(ignoreRefusal("---\ntrack_changes: other\n---\n{++a++}"), null);
   assert.equal(typeof r, "string");
   assert.match(r, /track_changes: ignore/);
 }
-assert.match(IGNORED_PANEL_TEXT, /^Ignored: .*`track_changes: ignore`.*Remove the line to review them\.$/);
+assert.match(IGNORED_PANEL_TEXT, /^Ignored: .*`otc_mode: ignore`.*Remove the line to review them\.$/);
+
+// ---- otc format 2: otc_mode, version 2 winning over version 1 ----
+assert.equal(ig("otc_mode: ignore"), true);
+assert.equal(ig("otc_mode: IGNORE"), true);
+assert.equal(ig("otc_mode: tracked\ntrack_changes: ignore"), false);
+assert.equal(ig("track_changes: tracked\notc_mode: ignore"), true);
+assert.match(ignoreRefusal("---\notc_mode: ignore\n---\n{++a++}"), /otc_mode: ignore/);
+assert.equal(readReviewFrontmatter('---\notc_approved_at: "2026-12-11T14:25:00-05:00"\napproved_at: 2026-10-01\n---\n').approvedAt, "2026-12-11T14:25:00-05:00");
 
 // Whole-review rows sort first; never-approved before dirty (approved_at set).
 assert.deepEqual(

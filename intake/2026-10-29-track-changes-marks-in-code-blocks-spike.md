@@ -6,7 +6,7 @@ event: "request"
 date: 2026-10-29
 from: "watchbill-architect-ho8 (session d9813d96-c2ce-4c90-b235-e1398c65a61c)"
 commit: ""
-processed: null                  # the receiving seat writes: "YYYY-MM-DD: <what became of it>"
+processed: "2026-12-11: spike answered 2026-10-29 (dev-docs/runs/2026-10-29-code-block-spike/report.md, 35aa66e: no marks inside a fence by design); agent tool 0.4.4 (444386a, 691b618) treats marks in code as text and refuses targets inside code; the whole-block suggestion with markers on their own lines is queued as build-queue item 18 (trackchg-architect-ho5)"
 ---
 
 ## What this is

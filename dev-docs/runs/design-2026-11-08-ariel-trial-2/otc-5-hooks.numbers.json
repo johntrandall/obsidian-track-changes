@@ -1,0 +1,44 @@
+{
+ "E": {
+  "ARCH>CC#1": 1,
+  "ARCH>HIST#1": 15,
+  "ARCH>RECS#1": 5,
+  "ARCH>WBT#1": 6,
+  "CC>OWN#1": 2,
+  "CTX>ARCH#1": 4,
+  "GT>HKM#1": 12,
+  "GT>HKP#1": 8,
+  "GT>HKS#1": 10,
+  "GT>HKU#1": 17,
+  "HIST>REM#1": 16,
+  "HKM>RECS#1": 14,
+  "HKP>BOARD#1": 9,
+  "HKS>MSG#1": 11,
+  "MSG>HKM#1": 13,
+  "OWN>CTX#1": 3,
+  "WBT>GT#1": 7
+ },
+ "G": {
+  "ext": 2,
+  "sess": 1
+ },
+ "N": {
+  "ARCH": 7,
+  "BOARD": 3,
+  "CC": 8,
+  "CTX": 10,
+  "GT": 12,
+  "HIST": 5,
+  "HKM": 15,
+  "HKP": 13,
+  "HKS": 14,
+  "HKU": 16,
+  "MSG": 4,
+  "OWN": 9,
+  "RECS": 2,
+  "REM": 6,
+  "TITLE": 1,
+  "WBT": 11
+ },
+ "retired": {}
+}

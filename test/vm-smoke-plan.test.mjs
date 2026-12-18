@@ -28,7 +28,7 @@ const ops = await loadTs("../src/operations.ts");
 const { summarizeSource } = await loadTs("../src/pending.ts");
 const { resolvedThreadIndexes, resolvedHighlightIndexes } = await loadTs("../src/resolution.ts");
 const { checkGuards } = await loadTs("../src/authoring.ts");
-const { openMarkCount } = await loadTs("../src/approval.ts");
+const { openMarkCount, approveText } = await loadTs("../src/approval.ts");
 
 const plan = JSON.parse(readFileSync(resolve(__dirname, "fixtures/vm-mobile-smoke.json"), "utf8"));
 const fixture = readFileSync(resolve(__dirname, "fixtures/vm-fixture.md"), "utf8");
@@ -47,16 +47,23 @@ function test(name, fn) {
 }
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+// Review panel v2: the counts line holds open work only; the Show switches
+// carry their counts (resolved threads; highlight cards, open and resolved);
+// with the vault defaults (highlights shown, resolved hidden) the hidden line
+// names the resolved threads.
 function header(src) {
   const s = summarizeSource(src);
   const p = parse(src);
-  const resolved = resolvedThreadIndexes(p).size + resolvedHighlightIndexes(p).size;
-  const parts = [plural(s.comments, "comment", "comments"), plural(s.suggestions, "suggestion", "suggestions")];
-  if (s.highlights > 0) parts.push(plural(s.highlights, "highlight", "highlights"));
-  if (resolved > 0) parts.push(`${resolved} resolved`);
+  const resolvedThreads = resolvedThreadIndexes(p).size;
+  const highlightCards = s.highlights + resolvedHighlightIndexes(p).size;
+  const parts = [];
+  if (s.comments > 0) parts.push(plural(s.comments, "comment", "comments"));
+  if (s.suggestions > 0) parts.push(plural(s.suggestions, "suggestion", "suggestions"));
+  if (s.highlights > 0) parts.push(plural(s.highlights, "highlight", "highlights") + " (not blocking)");
   return {
-    counts: parts.join(" · "),
-    resolvedTitle: resolved > 0 ? `Resolved (${resolved})` : null,
+    counts: parts.length ? `Open: ${parts.join(" · ")}` : "Nothing open in this note.",
+    shows: [`Resolved comments (${resolvedThreads})`, `Highlights (${highlightCards})`],
+    hidden: resolvedThreads > 0 ? `Hidden: ${resolvedThreads} resolved` : null,
     decide: s.suggestions,
     hasThreads: p.threads.length > 0,
   };
@@ -69,7 +76,7 @@ function checkText(src, expect) {
 function buttons(h) {
   const out = [];
   if (h.decide > 0) out.push("Accept all", "Reject all");
-  if (h.hasThreads) out.push("Remove comments");
+  if (h.hasThreads) out.push("⋯"); // the menu holding Remove comments
   return out;
 }
 
@@ -78,7 +85,8 @@ console.log("vm smoke plan:");
 test("initial header", () => {
   const h = header(fixture);
   assert.equal(h.counts, plan.initial.counts);
-  assert.equal(h.resolvedTitle, plan.initial.resolvedTitle);
+  assert.deepEqual(h.shows, plan.initial.shows);
+  assert.equal(h.hidden, plan.initial.hidden);
   assert.equal(h.decide, plan.initial.decide);
   assert.deepEqual(buttons(h), plan.initial.buttons);
 });
@@ -128,15 +136,19 @@ for (const s of plan.steps) {
       src = ops.applyEdits(src, edits);
     } else if (s.button === "Accept all") {
       src = ops.applyEdits(src, ops.resolveAllChanges(src, p, "accept", STAMP));
-    } else if (s.button === "Remove comments") {
+    } else if (s.menuItem === "Remove comments") {
       src = ops.applyEdits(src, ops.removeAllComments(src, p));
     } else if (s.approve) {
       assert.equal(openMarkCount(src), 0, "Approve needs every suggestion and comment decided");
+      const r = approveText("---\nreview: whole\n---\n" + src, { by: "Test", via: "track-changes panel" });
+      assert.ok(r.ok);
+      checkText(r.text, s.expect);
       return;
     }
     const h = header(src);
     assert.equal(h.counts, s.expect.counts);
-    assert.equal(h.resolvedTitle, s.expect.resolvedTitle);
+    assert.deepEqual(h.shows, s.expect.shows);
+    assert.equal(h.hidden, s.expect.hidden);
     assert.equal(h.decide, s.expect.decide);
     if (s.expect.buttons) assert.deepEqual(buttons(h), s.expect.buttons);
     checkText(src, s.expect);
