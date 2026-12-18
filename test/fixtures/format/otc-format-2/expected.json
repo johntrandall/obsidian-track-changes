@@ -1,0 +1,1018 @@
+{
+ "about": "otc format 2 shared cases (agent tool 0.5.0; spec: the Obsidian plugin's dev-docs/design/otc-format-2.md). Both plugins' test suites read this file. Each <case>.before.md is the note before the operation and <case>.after.md the agent tool's exact output (byte for byte, for the tool). The plugin, which writes frontmatter through Obsidian's YAML serializer, need not match bytes: it must match keys_after (the otc_*, version 1, status and review keys present after, with their values; values as strings, lists as lists), keys_absent, an unchanged body, and the fingerprints. approve: written with by=Pat Example, via='track-changes panel', outside git (so no otc_approved_sha); otc_approved_at is the placeholder below, substituted with the real time. open: suggestions plus unresolved comment threads not anchored on a suggestion (a suggestion with an attached comment is 1); it equals the plugin's openMarkCount. tracked: hook is the PreToolUse guard's decision for Edit, Write and MultiEdit on that note; tidy is the one verb tracked mode refuses. Frontmatter (D1-D3): a leading --- is a block only when every line up to the next --- is blank, a comment, key:, - item or an indented continuation (---/--- is an empty block); otherwise the note has none and a new block goes above the leading rule; a byte order mark stays first and is not part of the base text; a CRLF note keeps CRLF in the block written; body_unchanged compares bodies without a byte order mark.",
+ "otc_format": 2,
+ "approved_at_placeholder": "2026-12-11T14:25:00-05:00",
+ "approve": {
+  "bom-no-frontmatter": {
+   "before": "approve/bom-no-frontmatter.before.md",
+   "after": "approve/bom-no-frontmatter.after.md",
+   "keys_before": {},
+   "keys_after": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:83357e958c2874f8",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:83357e958c2874f8",
+   "proposed_hash": "sha256:83357e958c2874f8",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:83357e958c2874f8"
+  },
+  "bom": {
+   "before": "approve/bom.before.md",
+   "after": "approve/bom.after.md",
+   "keys_before": {},
+   "keys_after": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:83357e958c2874f8",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:83357e958c2874f8",
+   "proposed_hash": "sha256:83357e958c2874f8",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:83357e958c2874f8"
+  },
+  "crlf-no-frontmatter": {
+   "before": "approve/crlf-no-frontmatter.before.md",
+   "after": "approve/crlf-no-frontmatter.after.md",
+   "keys_before": {},
+   "keys_after": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:83357e958c2874f8",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:83357e958c2874f8",
+   "proposed_hash": "sha256:83357e958c2874f8",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:83357e958c2874f8"
+  },
+  "crlf": {
+   "before": "approve/crlf.before.md",
+   "after": "approve/crlf.after.md",
+   "keys_before": {
+    "review": "whole"
+   },
+   "keys_after": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:83357e958c2874f8",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [
+    "review"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:83357e958c2874f8",
+   "proposed_hash": "sha256:83357e958c2874f8",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:83357e958c2874f8"
+  },
+  "empty-block-only": {
+   "before": "approve/empty-block-only.before.md",
+   "after": "approve/empty-block-only.after.md",
+   "keys_before": {},
+   "keys_after": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:4321893dc18b145a",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:4321893dc18b145a",
+   "proposed_hash": "sha256:4321893dc18b145a",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:4321893dc18b145a"
+  },
+  "empty-block-then-rule": {
+   "before": "approve/empty-block-then-rule.before.md",
+   "after": "approve/empty-block-then-rule.after.md",
+   "keys_before": {},
+   "keys_after": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:e59d42762dfb3fb6",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:e59d42762dfb3fb6",
+   "proposed_hash": "sha256:e59d42762dfb3fb6",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:e59d42762dfb3fb6"
+  },
+  "fresh": {
+   "before": "approve/fresh.before.md",
+   "after": "approve/fresh.after.md",
+   "keys_before": {
+    "status": "draft",
+    "review": "whole"
+   },
+   "keys_after": {
+    "status": "draft",
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:a33498b286360070",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [
+    "review"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:a33498b286360070",
+   "proposed_hash": "sha256:a33498b286360070",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:a33498b286360070"
+  },
+  "ignore-kept": {
+   "before": "approve/ignore-kept.before.md",
+   "after": "approve/ignore-kept.after.md",
+   "keys_before": {
+    "otc_mode": "ignore"
+   },
+   "keys_after": {
+    "otc_mode": "ignore",
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:fc6c1ab8765b5332"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:fc6c1ab8765b5332",
+   "proposed_hash": "sha256:fc6c1ab8765b5332",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:fc6c1ab8765b5332"
+  },
+  "leading-rule-key-like-line": {
+   "before": "approve/leading-rule-key-like-line.before.md",
+   "after": "approve/leading-rule-key-like-line.after.md",
+   "keys_before": {},
+   "keys_after": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:e07038e16d55b141",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:e07038e16d55b141",
+   "proposed_hash": "sha256:e07038e16d55b141",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:e07038e16d55b141"
+  },
+  "leading-rule-not-frontmatter": {
+   "before": "approve/leading-rule-not-frontmatter.before.md",
+   "after": "approve/leading-rule-not-frontmatter.after.md",
+   "keys_before": {},
+   "keys_after": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:6f21dfcd5f502988",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:6f21dfcd5f502988",
+   "proposed_hash": "sha256:6f21dfcd5f502988",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:6f21dfcd5f502988"
+  },
+  "over-v1": {
+   "before": "approve/over-v1.before.md",
+   "after": "approve/over-v1.after.md",
+   "keys_before": {
+    "status": "accepted",
+    "approved_by": "Pat Example",
+    "approved_at": "2026-10-22T13:20:00-04:00",
+    "approved_via": "track-changes panel",
+    "approved_sha": "pending",
+    "approved_hash": "sha256:0000000000000000",
+    "approved_whole_sha": "pending",
+    "amended": [
+     "2026-10-23T10:00:00-04:00 · 4 % of words · card x"
+    ],
+    "track_changes": "tracked"
+   },
+   "keys_after": {
+    "status": "accepted",
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:b332a00018348c3a",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [
+    "amended",
+    "approved_at",
+    "approved_by",
+    "approved_hash",
+    "approved_sha",
+    "approved_via",
+    "approved_whole_sha",
+    "track_changes"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:b332a00018348c3a",
+   "proposed_hash": "sha256:b332a00018348c3a",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:b332a00018348c3a"
+  },
+  "refused-open": {
+   "before": "approve/refused-open.before.md",
+   "after": "approve/refused-open.after.md",
+   "keys_before": {},
+   "keys_after": {},
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:dc32b556cfad759e",
+   "proposed_hash": "sha256:60bb1836a3b1b87c",
+   "open_suggestions": 1,
+   "open_threads": 0,
+   "open": 1,
+   "refused": true
+  },
+  "tracked-beside-v1-ignore": {
+   "before": "approve/tracked-beside-v1-ignore.before.md",
+   "after": "approve/tracked-beside-v1-ignore.after.md",
+   "keys_before": {
+    "otc_mode": "tracked",
+    "track_changes": "ignore"
+   },
+   "keys_after": {
+    "track_changes": "ignore",
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:83357e958c2874f8",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:83357e958c2874f8",
+   "proposed_hash": "sha256:83357e958c2874f8",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:83357e958c2874f8"
+  },
+  "v1-ignore-only": {
+   "before": "approve/v1-ignore-only.before.md",
+   "after": "approve/v1-ignore-only.after.md",
+   "keys_before": {
+    "track_changes": "ignore"
+   },
+   "keys_after": {
+    "track_changes": "ignore",
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:83357e958c2874f8"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:83357e958c2874f8",
+   "proposed_hash": "sha256:83357e958c2874f8",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:83357e958c2874f8"
+  },
+  "v1-tracked-beside-otc-mode": {
+   "before": "approve/v1-tracked-beside-otc-mode.before.md",
+   "after": "approve/v1-tracked-beside-otc-mode.after.md",
+   "keys_before": {
+    "otc_mode": "tracked",
+    "track_changes": "tracked"
+   },
+   "keys_after": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:83357e958c2874f8",
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [
+    "track_changes"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:83357e958c2874f8",
+   "proposed_hash": "sha256:83357e958c2874f8",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "refused": false,
+   "otc_approved_hash": "sha256:83357e958c2874f8"
+  }
+ },
+ "withdraw": {
+  "bom-only-anchor": {
+   "before": "withdraw/bom-only-anchor.before.md",
+   "after": "withdraw/bom-only-anchor.after.md",
+   "keys_before": {
+    "otc_approved_by": "Pat Example"
+   },
+   "keys_after": {},
+   "keys_absent": [
+    "otc_approved_by"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:4321893dc18b145a",
+   "proposed_hash": "sha256:4321893dc18b145a",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "bom": {
+   "before": "withdraw/bom.before.md",
+   "after": "withdraw/bom.after.md",
+   "keys_before": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_hash": "sha256:9c1e2f3a4b5c6d7e"
+   },
+   "keys_after": {},
+   "keys_absent": [
+    "otc_approved_by",
+    "otc_approved_hash"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:83357e958c2874f8",
+   "proposed_hash": "sha256:83357e958c2874f8",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "crlf-only-anchor": {
+   "before": "withdraw/crlf-only-anchor.before.md",
+   "after": "withdraw/crlf-only-anchor.after.md",
+   "keys_before": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_hash": "sha256:9c1e2f3a4b5c6d7e"
+   },
+   "keys_after": {},
+   "keys_absent": [
+    "otc_approved_by",
+    "otc_approved_hash"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:83357e958c2874f8",
+   "proposed_hash": "sha256:83357e958c2874f8",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "crlf": {
+   "before": "withdraw/crlf.before.md",
+   "after": "withdraw/crlf.after.md",
+   "keys_before": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_hash": "sha256:9c1e2f3a4b5c6d7e",
+    "otc_mode": "tracked"
+   },
+   "keys_after": {
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [
+    "otc_approved_by",
+    "otc_approved_hash"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:83357e958c2874f8",
+   "proposed_hash": "sha256:83357e958c2874f8",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "empty-block": {
+   "before": "withdraw/empty-block.before.md",
+   "after": "withdraw/empty-block.after.md",
+   "keys_before": {},
+   "keys_after": {},
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:06433a0a93bbdae3",
+   "proposed_hash": "sha256:06433a0a93bbdae3",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "leading-rule-not-frontmatter": {
+   "before": "withdraw/leading-rule-not-frontmatter.before.md",
+   "after": "withdraw/leading-rule-not-frontmatter.after.md",
+   "keys_before": {},
+   "keys_after": {},
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:5843dd325b4462b1",
+   "proposed_hash": "sha256:5843dd325b4462b1",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "only-anchor": {
+   "before": "withdraw/only-anchor.before.md",
+   "after": "withdraw/only-anchor.after.md",
+   "keys_before": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:9c1e2f3a4b5c6d7e"
+   },
+   "keys_after": {},
+   "keys_absent": [
+    "otc_approved_at",
+    "otc_approved_by",
+    "otc_approved_hash",
+    "otc_approved_via"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:b0030813bafc232f",
+   "proposed_hash": "sha256:b0030813bafc232f",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "status-not-approves": {
+   "before": "withdraw/status-not-approves.before.md",
+   "after": "withdraw/status-not-approves.after.md",
+   "keys_before": {
+    "status": "accepted"
+   },
+   "keys_after": {
+    "status": "accepted"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:cb891d2934d42cef",
+   "proposed_hash": "sha256:cb891d2934d42cef",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "v1": {
+   "before": "withdraw/v1.before.md",
+   "after": "withdraw/v1.after.md",
+   "keys_before": {
+    "status": "accepted",
+    "approved_by": "Pat Example",
+    "approved_at": "2026-10-22T13:20:00-04:00",
+    "approved_via": "track-changes panel",
+    "approved_sha": "pending",
+    "approved_hash": "sha256:9c1e2f3a4b5c6d7e",
+    "approved_whole_sha": "pending",
+    "amended": [
+     "2026-10-23T10:00:00-04:00 · card x"
+    ]
+   },
+   "keys_after": {
+    "status": "accepted"
+   },
+   "keys_absent": [
+    "amended",
+    "approved_at",
+    "approved_by",
+    "approved_hash",
+    "approved_sha",
+    "approved_via",
+    "approved_whole_sha"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:b0030813bafc232f",
+   "proposed_hash": "sha256:b0030813bafc232f",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "v2": {
+   "before": "withdraw/v2.before.md",
+   "after": "withdraw/v2.after.md",
+   "keys_before": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00",
+    "otc_approved_via": "track-changes panel",
+    "otc_approved_hash": "sha256:9c1e2f3a4b5c6d7e",
+    "otc_approved_sha": "abc1234",
+    "otc_approved_whole_sha": "abc1234",
+    "otc_mode": "tracked"
+   },
+   "keys_after": {
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [
+    "otc_approved_at",
+    "otc_approved_by",
+    "otc_approved_hash",
+    "otc_approved_sha",
+    "otc_approved_via",
+    "otc_approved_whole_sha"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:b0030813bafc232f",
+   "proposed_hash": "sha256:b0030813bafc232f",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  }
+ },
+ "migrate": {
+  "accepted-without-approval-kept": {
+   "before": "migrate/accepted-without-approval-kept.before.md",
+   "after": "migrate/accepted-without-approval-kept.after.md",
+   "keys_before": {
+    "status": "accepted"
+   },
+   "keys_after": {
+    "status": "accepted"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:8232ac26aeb18436",
+   "proposed_hash": "sha256:8232ac26aeb18436",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "changes": []
+  },
+  "both-versions": {
+   "before": "migrate/both-versions.before.md",
+   "after": "migrate/both-versions.after.md",
+   "keys_before": {
+    "approved_by": "Old",
+    "otc_approved_by": "Pat Example",
+    "approved_hash": "sha256:1111111111111111",
+    "otc_approved_hash": "sha256:2222222222222222",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00"
+   },
+   "keys_after": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_hash": "sha256:2222222222222222",
+    "otc_approved_at": "2026-12-11T14:25:00-05:00"
+   },
+   "keys_absent": [
+    "approved_by",
+    "approved_hash"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:521b25cc458684eb",
+   "proposed_hash": "sha256:521b25cc458684eb",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "changes": [
+    "removed approved_by (otc_approved_by is present and wins)",
+    "removed approved_hash (otc_approved_hash is present and wins)"
+   ]
+  },
+  "crlf": {
+   "before": "migrate/crlf.before.md",
+   "after": "migrate/crlf.after.md",
+   "keys_before": {
+    "approved_by": "Pat Example",
+    "approved_at": "2026-10-22T13:20:00-04:00",
+    "status": "accepted"
+   },
+   "keys_after": {
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-10-22T13:20:00-04:00",
+    "status": "accepted"
+   },
+   "keys_absent": [
+    "approved_at",
+    "approved_by"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:a9e2f785a9bbab8a",
+   "proposed_hash": "sha256:a9e2f785a9bbab8a",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "changes": [
+    "approved_by -> otc_approved_by",
+    "approved_at -> otc_approved_at"
+   ]
+  },
+  "ignore-beside-otc-mode": {
+   "before": "migrate/ignore-beside-otc-mode.before.md",
+   "after": "migrate/ignore-beside-otc-mode.after.md",
+   "keys_before": {
+    "otc_mode": "tracked",
+    "track_changes": "ignore"
+   },
+   "keys_after": {
+    "otc_mode": "tracked",
+    "track_changes": "ignore"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:521b25cc458684eb",
+   "proposed_hash": "sha256:521b25cc458684eb",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "changes": [
+    "left track_changes: 'ignore' (otc_mode is present; an ignore line is never removed or overwritten; decide it by hand)"
+   ]
+  },
+  "ignore": {
+   "before": "migrate/ignore.before.md",
+   "after": "migrate/ignore.after.md",
+   "keys_before": {
+    "track_changes": "IGNORE"
+   },
+   "keys_after": {
+    "otc_mode": "IGNORE"
+   },
+   "keys_absent": [
+    "track_changes"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:951f3b650ea8eac5",
+   "proposed_hash": "sha256:c0db2f6e18b7ea23",
+   "open_suggestions": 1,
+   "open_threads": 0,
+   "open": 1,
+   "changes": [
+    "track_changes -> otc_mode"
+   ]
+  },
+  "no-frontmatter": {
+   "before": "migrate/no-frontmatter.before.md",
+   "after": "migrate/no-frontmatter.after.md",
+   "keys_before": {},
+   "keys_after": {},
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:795edbc1d7dcd725",
+   "proposed_hash": "sha256:795edbc1d7dcd725",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "changes": []
+  },
+  "other-status-kept": {
+   "before": "migrate/other-status-kept.before.md",
+   "after": "migrate/other-status-kept.after.md",
+   "keys_before": {
+    "status": "applied"
+   },
+   "keys_after": {
+    "status": "applied"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:af2ec8c3936ff89c",
+   "proposed_hash": "sha256:af2ec8c3936ff89c",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "changes": []
+  },
+  "tracked-beside-otc-mode": {
+   "before": "migrate/tracked-beside-otc-mode.before.md",
+   "after": "migrate/tracked-beside-otc-mode.after.md",
+   "keys_before": {
+    "otc_mode": "ignore",
+    "track_changes": "tracked"
+   },
+   "keys_after": {
+    "otc_mode": "ignore"
+   },
+   "keys_absent": [
+    "track_changes"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:521b25cc458684eb",
+   "proposed_hash": "sha256:521b25cc458684eb",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "changes": [
+    "removed track_changes (otc_mode is present and wins)"
+   ]
+  },
+  "tracked-v1": {
+   "before": "migrate/tracked-v1.before.md",
+   "after": "migrate/tracked-v1.after.md",
+   "keys_before": {
+    "track_changes": "tracked"
+   },
+   "keys_after": {
+    "otc_mode": "tracked"
+   },
+   "keys_absent": [
+    "track_changes"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:521b25cc458684eb",
+   "proposed_hash": "sha256:521b25cc458684eb",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "changes": [
+    "track_changes -> otc_mode"
+   ]
+  },
+  "unknown-mode-left": {
+   "before": "migrate/unknown-mode-left.before.md",
+   "after": "migrate/unknown-mode-left.after.md",
+   "keys_before": {
+    "track_changes": "review"
+   },
+   "keys_after": {
+    "track_changes": "review"
+   },
+   "keys_absent": [],
+   "body_unchanged": true,
+   "base_hash": "sha256:521b25cc458684eb",
+   "proposed_hash": "sha256:521b25cc458684eb",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "changes": [
+    "left track_changes: 'review' (not an otc_mode value; decide it by hand)"
+   ]
+  },
+  "v1-approved": {
+   "before": "migrate/v1-approved.before.md",
+   "after": "migrate/v1-approved.after.md",
+   "keys_before": {
+    "status": "accepted",
+    "approved_by": "Pat Example",
+    "approved_at": "2026-10-22T13:20:00-04:00",
+    "approved_via": "card 2026-10-22-x",
+    "approved_sha": "3ae9020",
+    "approved_hash": "sha256:9c1e2f3a4b5c6d7e",
+    "approved_whole_sha": "pending",
+    "amended": [
+     "2026-10-23T10:00:00-04:00 · 4 % of words · card y"
+    ],
+    "review": "whole"
+   },
+   "keys_after": {
+    "status": "accepted",
+    "otc_approved_by": "Pat Example",
+    "otc_approved_at": "2026-10-22T13:20:00-04:00",
+    "otc_approved_via": "card 2026-10-22-x",
+    "otc_approved_sha": "3ae9020",
+    "otc_approved_hash": "sha256:9c1e2f3a4b5c6d7e",
+    "otc_amended": [
+     "2026-10-23T10:00:00-04:00 · 4 % of words · card y"
+    ],
+    "review": "whole"
+   },
+   "keys_absent": [
+    "amended",
+    "approved_at",
+    "approved_by",
+    "approved_hash",
+    "approved_sha",
+    "approved_via",
+    "approved_whole_sha"
+   ],
+   "body_unchanged": true,
+   "base_hash": "sha256:3ba9284b88b69526",
+   "proposed_hash": "sha256:3ba9284b88b69526",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0,
+   "changes": [
+    "approved_by -> otc_approved_by",
+    "approved_at -> otc_approved_at",
+    "approved_via -> otc_approved_via",
+    "approved_sha -> otc_approved_sha",
+    "approved_hash -> otc_approved_hash",
+    "removed approved_whole_sha: pending (format 2 omits an unknown sha; `approve --fill-sha` finds it)",
+    "amended -> otc_amended"
+   ]
+  }
+ },
+ "tracked": {
+  "bom-tracked.md": {
+   "path": "tracked/bom-tracked.md",
+   "mode": "tracked",
+   "mode_key": "otc_mode",
+   "hook": "deny",
+   "tidy": "refused",
+   "suggest": "allowed",
+   "base_hash": "sha256:341cc04877580af5",
+   "proposed_hash": "sha256:341cc04877580af5",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "free.md": {
+   "path": "tracked/free.md",
+   "mode": null,
+   "mode_key": null,
+   "hook": "allow",
+   "tidy": "allowed",
+   "suggest": "allowed",
+   "base_hash": "sha256:341cc04877580af5",
+   "proposed_hash": "sha256:341cc04877580af5",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "leading-rule-not-frontmatter.md": {
+   "path": "tracked/leading-rule-not-frontmatter.md",
+   "mode": null,
+   "mode_key": null,
+   "hook": "allow",
+   "tidy": "allowed",
+   "suggest": "allowed",
+   "base_hash": "sha256:630030d70085c606",
+   "proposed_hash": "sha256:630030d70085c606",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "nested-key.md": {
+   "path": "tracked/nested-key.md",
+   "mode": null,
+   "mode_key": null,
+   "hook": "allow",
+   "tidy": "allowed",
+   "suggest": "allowed",
+   "base_hash": "sha256:299c5dab6027409e",
+   "proposed_hash": "sha256:299c5dab6027409e",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "tracked-crlf.md": {
+   "path": "tracked/tracked-crlf.md",
+   "mode": "tracked",
+   "mode_key": "otc_mode",
+   "hook": "deny",
+   "tidy": "refused",
+   "suggest": "allowed",
+   "base_hash": "sha256:341cc04877580af5",
+   "proposed_hash": "sha256:341cc04877580af5",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "tracked-in-body-only.md": {
+   "path": "tracked/tracked-in-body-only.md",
+   "mode": null,
+   "mode_key": null,
+   "hook": "allow",
+   "tidy": "allowed",
+   "suggest": "allowed",
+   "base_hash": "sha256:3c9c7b1be1f281cd",
+   "proposed_hash": "sha256:3c9c7b1be1f281cd",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "v1-tracked.md": {
+   "path": "tracked/v1-tracked.md",
+   "mode": "tracked",
+   "mode_key": "track_changes",
+   "hook": "deny",
+   "tidy": "refused",
+   "suggest": "allowed",
+   "base_hash": "sha256:341cc04877580af5",
+   "proposed_hash": "sha256:341cc04877580af5",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "v2-tracked.md": {
+   "path": "tracked/v2-tracked.md",
+   "mode": "tracked",
+   "mode_key": "otc_mode",
+   "hook": "deny",
+   "tidy": "refused",
+   "suggest": "allowed",
+   "base_hash": "sha256:12ce2ea0f2c4191b",
+   "proposed_hash": "sha256:12ce2ea0f2c4191b",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "v2-wins.md": {
+   "path": "tracked/v2-wins.md",
+   "mode": "ignore",
+   "mode_key": "otc_mode",
+   "hook": "allow",
+   "tidy": "allowed",
+   "suggest": "allowed",
+   "base_hash": "sha256:341cc04877580af5",
+   "proposed_hash": "sha256:341cc04877580af5",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  }
+ },
+ "open_count": {
+  "highlights-only.md": {
+   "path": "open-count/highlights-only.md",
+   "base_hash": "sha256:2e1712f8996eeec9",
+   "proposed_hash": "sha256:2e1712f8996eeec9",
+   "open_suggestions": 0,
+   "open_threads": 0,
+   "open": 0
+  },
+  "resolved-and-acknowledged.md": {
+   "path": "open-count/resolved-and-acknowledged.md",
+   "base_hash": "sha256:470e4809ae7d610a",
+   "proposed_hash": "sha256:470e4809ae7d610a",
+   "open_suggestions": 0,
+   "open_threads": 1,
+   "open": 1
+  },
+  "resolved-flag-on-change-thread.md": {
+   "path": "open-count/resolved-flag-on-change-thread.md",
+   "base_hash": "sha256:db43d21a1ca55738",
+   "proposed_hash": "sha256:713f1ccfc0c00200",
+   "open_suggestions": 1,
+   "open_threads": 0,
+   "open": 1
+  },
+  "suggestion-comment-on-next-line.md": {
+   "path": "open-count/suggestion-comment-on-next-line.md",
+   "base_hash": "sha256:7cfb93b0b749405c",
+   "proposed_hash": "sha256:71988c4d8e0803ba",
+   "open_suggestions": 1,
+   "open_threads": 1,
+   "open": 2
+  },
+  "suggestion-with-comment.md": {
+   "path": "open-count/suggestion-with-comment.md",
+   "base_hash": "sha256:e96a11aa7e947f40",
+   "proposed_hash": "sha256:a1a9849f77c15ebd",
+   "open_suggestions": 1,
+   "open_threads": 0,
+   "open": 1
+  },
+  "suggestion-with-thread.md": {
+   "path": "open-count/suggestion-with-thread.md",
+   "base_hash": "sha256:9bae22e840e3d805",
+   "proposed_hash": "sha256:b5851c361819d02e",
+   "open_suggestions": 1,
+   "open_threads": 0,
+   "open": 1
+  },
+  "thread-with-replies.md": {
+   "path": "open-count/thread-with-replies.md",
+   "base_hash": "sha256:39cd2444422aaf49",
+   "proposed_hash": "sha256:39cd2444422aaf49",
+   "open_suggestions": 0,
+   "open_threads": 2,
+   "open": 2
+  }
+ }
+}

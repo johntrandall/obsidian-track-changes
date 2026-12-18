@@ -11,10 +11,11 @@
 
 import { anchorNodeIndexes, changeThreads, isChangeNode, parse, type ParseResult } from "./parser";
 import { resolvedHighlightIndexes, resolvedThreadIndexes } from "./resolution";
+import { MODE_KEY, approvalKeysOf, noteModeOf, splitFrontmatter } from "./otc-format";
 
 export interface FileSummary {
   /**
-   * Frontmatter `track_changes: ignore` (watchbill's request, 2026-10-30):
+   * Frontmatter `otc_mode: ignore` (version 1: `track_changes: ignore`) (watchbill's request, 2026-10-30):
    * the note's marks are data, not review work. Every count is zero, so the
    * vault index keeps no row and nothing in the plugin acts on its marks.
    * Wins over `review: whole`.
@@ -26,7 +27,7 @@ export interface FileSummary {
    * only reads it; whoever set it clears it.
    */
   reviewWhole: boolean;
-  /** Frontmatter `approved_at`, display-only, or null. */
+  /** Frontmatter `otc_approved_at` (version 1: `approved_at`), display-only, or null. */
   approvedAt: string | null;
   /** Additions, deletions and substitutions awaiting accept/reject. */
   suggestions: number;
@@ -63,66 +64,48 @@ export function markCount(s: FileSummary): number {
 export interface ReviewFrontmatter {
   /** `review:` lowercased, or null. */
   review: string | null;
-  /** `approved_at:` as written, or null. */
+  /** `otc_approved_at:` (version 1: `approved_at:`) as written, or null. */
   approvedAt: string | null;
-  /** True when `track_changes:` is `ignore` (any case): the note's marks are data, not review items. */
+  /** True when the mode (`otc_mode:`, version 1 `track_changes:`) is `ignore` in any case: the note's marks are data, not review items. */
   ignore: boolean;
+  /** The key the mode was read from, for the panel's messages (`otc_mode` when none). */
+  modeKey: string;
 }
 
 /**
- * One frontmatter scalar: a quoted value up to its closing quote, otherwise
- * the text before a ` #` comment; surrounding quotes and whitespace dropped.
- */
-function frontmatterScalar(raw: string): string {
-  const q = raw[0];
-  if (q === '"' || q === "'") {
-    const close = raw.indexOf(q, 1);
-    if (close !== -1) return raw.slice(1, close).trim();
-  }
-  return raw.replace(/(^|\s)#.*$/, "").replace(/^["']|["']$/g, "").trim();
-}
-
-/**
- * The review keys from a leading YAML frontmatter block, read with a plain
- * scan (top-level `key: value` lines only) so the index never waits on
- * Obsidian's metadata cache. Values may be quoted and carry a trailing
- * `# comment`; `review` is lowercased; `track_changes` matches `ignore` in
- * any case, and any other value means a normal note.
+ * The review keys from a leading YAML frontmatter block (top-level `key:
+ * value` lines only, read by the otc format 2 reader shared with the agent
+ * tool) so the index never waits on Obsidian's metadata cache. Values may be
+ * quoted and carry a trailing `# comment`; `review` is lowercased; the mode
+ * matches `ignore` in any case, version 2's `otc_mode` winning over version
+ * 1's `track_changes`.
  */
 export function readReviewFrontmatter(source: string): ReviewFrontmatter {
-  const out: ReviewFrontmatter = { review: null, approvedAt: null, ignore: false };
-  if (!source.startsWith("---")) return out;
-  const end = source.indexOf("\n---", 3);
-  if (end === -1) return out;
-  const block = source.slice(3, end);
-  for (const line of block.split(/\r?\n/)) {
-    const m = /^(review|approved_at|track_changes):[ \t]*(.*?)[ \t\r]*$/.exec(line);
-    if (!m) continue;
-    const value = frontmatterScalar(m[2]);
-    if (value === "") continue;
-    if (m[1] === "review") out.review = value.toLowerCase();
-    else if (m[1] === "approved_at") out.approvedAt = value;
-    else out.ignore = value.toLowerCase() === "ignore";
-  }
-  return out;
+  const { fm } = splitFrontmatter(source);
+  const keys = approvalKeysOf(fm);
+  const mode = noteModeOf(fm);
+  return { review: keys.review, approvedAt: keys.approvedAt, ignore: mode.known === "ignore", modeKey: mode.key ?? MODE_KEY };
 }
 
-/** True when the note's frontmatter says `track_changes: ignore`. */
+/** True when the note's frontmatter says `otc_mode: ignore` (or version 1's `track_changes: ignore`). */
 export function isIgnored(source: string): boolean {
   return readReviewFrontmatter(source).ignore;
 }
 
-/** The review panel's one line for an ignored note. */
-export const IGNORED_PANEL_TEXT =
-  "Ignored: this note's front matter says `track_changes: ignore`, so its marks are data, not review items. Remove the line to review them.";
+/** The review panel's one line for an ignored note (`key` is the frontmatter key that says so). */
+export function ignoredPanelText(key: string = MODE_KEY): string {
+  return `Ignored: this note's front matter says \`${key}: ignore\`, so its marks are data, not review items, and agents edit it freely. Remove the line to review them.`;
+}
+export const IGNORED_PANEL_TEXT = ignoredPanelText();
 
 /**
  * The one guard every mark-changing path calls: the Notice text refusing the
  * action on an ignored note, or null when the note is a normal one.
  */
 export function ignoreRefusal(source: string): string | null {
-  if (!isIgnored(source)) return null;
-  return "Refused: this note's front matter says track_changes: ignore, so its marks are data, not review items. Remove the line to act on them.";
+  const fm = readReviewFrontmatter(source);
+  if (!fm.ignore) return null;
+  return `Refused: this note's front matter says ${fm.modeKey}: ignore, so its marks are data, not review items. Remove the line to act on them.`;
 }
 
 /**

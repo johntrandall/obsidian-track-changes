@@ -222,7 +222,10 @@ function findIndentedCodeRegions(
     const nl = source.indexOf("\n", pos);
     const lineEnd = nl === -1 ? source.length : nl;
     const lineStart = pos;
-    const line = source.slice(lineStart, lineEnd);
+    // otc format 2 (rule crlf-blank-line): a CRLF line's `\r` is part of its
+    // line ending, so a line holding only spaces or tabs before it is blank.
+    // Dropped here rather than normalising the source, so offsets stay put.
+    const line = source.slice(lineStart, lineEnd).replace(/\r$/, "");
 
     if (inExisting(lineStart)) {
       if (blockStart >= 0) {

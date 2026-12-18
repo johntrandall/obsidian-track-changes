@@ -1,0 +1,156 @@
+{
+ "what": "Shared test vectors for the q-reference strip in the approval base text. Written by the agent tool (obsidian-track-changes-agent 0.4.0, Python: base_text, text_hash); the Track Changes plugin copies this file verbatim into test/fixtures/approval/ and checks its baseText and textHash against every vector, so a change in one implementation fails a test in the other.",
+ "q_reference": "A native Markdown footnote labelled q plus 6 to 10 lowercase hex digits, placed after a sentence; its definition line ([^q\u2026]: \u2026) at the document's foot links a quote note. History, not design: the base text drops both.",
+ "expression": "(?<![^\\n])\\[\\^q[0-9a-f]{6,10}\\]:[^\\n]*\\n?|(?<!`)\\[\\^q[0-9a-f]{6,10}\\]|\\[\\^q[0-9a-f]{6,10}\\](?!`)",
+ "expression_meaning": "Remove every definition line (a q-label at the start of the text or right after \\n, followed by a colon, with the rest of the line up to \\n and that \\n) and every q-label, except a q-label with a backtick immediately on both sides. Only \\n ends or starts a line: never use . or a multiline ^, which treat U+2028 and U+2029 differently in JavaScript and Python. An implementation without lookbehind may use a replacer that keeps a lone label only when a backtick sits on both sides.",
+ "pipeline": "base_text(input, accept): drop the front matter and the status line right after the first H1; unwrap AI text; resolve every mark (rejected for base_text, accepted for proposed_text; comments drop); line endings to LF; THEN the strip; then runs of blank lines collapse to one, trailing whitespace goes from every line, and outer blank lines drop. Hash: 'sha256:' + the first 16 hex digits of SHA-256 over the UTF-8 bytes.",
+ "fields": {
+  "name": "short id",
+  "why": "what the vector pins",
+  "input": "the note's full text",
+  "base_text": "base_text(input) (every mark rejected)",
+  "base_hash": "its hash",
+  "proposed_text": "base_text(input, accept=True) (every mark accepted)",
+  "proposed_hash": "its hash",
+  "without_references": "optional: the same note with its q-references removed by hand; it has the same base and proposed text, which is what makes adding a reference hash-neutral"
+ },
+ "vectors": [
+  {
+   "name": "mid-sentence",
+   "why": "A reference after a sentence, mid-paragraph, and its definition line at the foot: both leave.",
+   "input": "# Doc\n\nLater is three lanes, never one.[^q64ea98] The next sentence stays.\n\n[^q64ea98]: [Reviewer, 2026-10-23 14:12](../quotes/q64ea98.md)\n",
+   "base_text": "# Doc\n\nLater is three lanes, never one. The next sentence stays.",
+   "base_hash": "sha256:938c35fd6669b246",
+   "proposed_text": "# Doc\n\nLater is three lanes, never one. The next sentence stays.",
+   "proposed_hash": "sha256:938c35fd6669b246",
+   "without_references": "# Doc\n\nLater is three lanes, never one. The next sentence stays.\n"
+  },
+  {
+   "name": "after-inline-code",
+   "why": "A reference right after inline code (a backtick on its left only) is a reference and leaves; the first strip of the council kept it by mistake.",
+   "input": "# Doc\n\nRun `watchbill land`[^q1a2b3c4] before the gate.\n\n[^q1a2b3c4]: [Reviewer, 2026-10-24 11:53](../quotes/q1a2b3c4.md)\n",
+   "base_text": "# Doc\n\nRun `watchbill land` before the gate.",
+   "base_hash": "sha256:9fce19784a782da7",
+   "proposed_text": "# Doc\n\nRun `watchbill land` before the gate.",
+   "proposed_hash": "sha256:9fce19784a782da7",
+   "without_references": "# Doc\n\nRun `watchbill land` before the gate.\n"
+  },
+  {
+   "name": "before-inline-code",
+   "why": "A reference with a backtick on its right only also leaves.",
+   "input": "# Doc\n\nThe verb[^q1a2b3c4]`land` merges.\n",
+   "base_text": "# Doc\n\nThe verb`land` merges.",
+   "base_hash": "sha256:86064536fdfbbbb3",
+   "proposed_text": "# Doc\n\nThe verb`land` merges.",
+   "proposed_hash": "sha256:86064536fdfbbbb3",
+   "without_references": "# Doc\n\nThe verb`land` merges.\n"
+  },
+  {
+   "name": "in-backticks-kept",
+   "why": "A label with a backtick on BOTH sides is an example in inline code: it stays, and so does the text around it.",
+   "input": "# Doc\n\nThe syntax is `[^q64ea98]` after a sentence.\n",
+   "base_text": "# Doc\n\nThe syntax is `[^q64ea98]` after a sentence.",
+   "base_hash": "sha256:3d6cd892fb58fa09",
+   "proposed_text": "# Doc\n\nThe syntax is `[^q64ea98]` after a sentence.",
+   "proposed_hash": "sha256:3d6cd892fb58fa09"
+  },
+  {
+   "name": "fenced-block-not-spared",
+   "why": "The expression does not know code fences: a label in a fenced block leaves unless backticks touch it on both sides, and a definition line at the start of a fenced line leaves too. Both implementations must do the same.",
+   "input": "# Doc\n\n```\nIn the prose:   one.[^q64ea98]\n[^q64ea98]: [Reviewer, 2026-10-23](../quotes/q64ea98.md)\n```\n",
+   "base_text": "# Doc\n\n```\nIn the prose:   one.\n```",
+   "base_hash": "sha256:cfc29828865b03d4",
+   "proposed_text": "# Doc\n\n```\nIn the prose:   one.\n```",
+   "proposed_hash": "sha256:cfc29828865b03d4",
+   "without_references": "# Doc\n\n```\nIn the prose:   one.\n```\n"
+  },
+  {
+   "name": "definition-lines",
+   "why": "Definition lines leave whole, line break included, wherever they sit: mid-document, at the foot, and as the last line with no final newline.",
+   "input": "# Doc\n\nFirst paragraph.\n[^q0a0b0c]: [Reviewer, 2026-10-20](../quotes/q0a0b0c.md)\nSecond line of the paragraph.\n\nLast paragraph.\n\n[^q64ea98]: [Reviewer, 2026-10-23 14:12](../quotes/q64ea98.md)\n[^qdeadbeef]: [Reviewer, 2026-10-24](../quotes/qdeadbeef.md)",
+   "base_text": "# Doc\n\nFirst paragraph.\nSecond line of the paragraph.\n\nLast paragraph.",
+   "base_hash": "sha256:d23bebb098c90dce",
+   "proposed_text": "# Doc\n\nFirst paragraph.\nSecond line of the paragraph.\n\nLast paragraph.",
+   "proposed_hash": "sha256:d23bebb098c90dce",
+   "without_references": "# Doc\n\nFirst paragraph.\nSecond line of the paragraph.\n\nLast paragraph.\n"
+  },
+  {
+   "name": "several-references",
+   "why": "Several references in one paragraph, two side by side, with six-, eight- and ten-digit labels.",
+   "input": "# Doc\n\nOne.[^q111111] Two.[^q22222222][^q3a3a3a3a3a] Three.\n\n[^q111111]: [Reviewer, 2026-10-01](../quotes/q111111.md)\n[^q22222222]: [Reviewer, 2026-10-02](../quotes/q22222222.md)\n[^q3a3a3a3a3a]: [Reviewer, 2026-10-03](../quotes/q3a3a3a3a3a.md)\n",
+   "base_text": "# Doc\n\nOne. Two. Three.",
+   "base_hash": "sha256:574239f4e70d38ea",
+   "proposed_text": "# Doc\n\nOne. Two. Three.",
+   "proposed_hash": "sha256:574239f4e70d38ea",
+   "without_references": "# Doc\n\nOne. Two. Three.\n"
+  },
+  {
+   "name": "crlf",
+   "why": "A note with CRLF line endings: endings become LF first, then the strip runs (JavaScript's `.` stops at \\r, Python's does not).",
+   "input": "# Doc\r\n\r\nLater is three lanes.[^q64ea98] More.\r\n\r\n[^q64ea98]: [Reviewer, 2026-10-23 14:12](../quotes/q64ea98.md)\r\n",
+   "base_text": "# Doc\n\nLater is three lanes. More.",
+   "base_hash": "sha256:38d7eecbe1d00f40",
+   "proposed_text": "# Doc\n\nLater is three lanes. More.",
+   "proposed_hash": "sha256:38d7eecbe1d00f40",
+   "without_references": "# Doc\r\n\r\nLater is three lanes. More.\r\n"
+  },
+  {
+   "name": "ordinary-footnotes-stay",
+   "why": "Only q plus 6 to 10 lowercase hex digits is a q-reference: a number, a name, an uppercase Q or hex, 5 digits and 11 digits all stay, with their definitions.",
+   "input": "# Doc\n\nA claim.[^1] Named.[^note] Upper.[^Q64ea98] Hex.[^q64EA98] Short.[^q12345] Long.[^q1a2b3c4d5e] Not hex.[^q64ea9z]\n\n[^1]: A source.\n[^note]: Named source.\n[^q12345]: Too short to be a quote id.\n",
+   "base_text": "# Doc\n\nA claim.[^1] Named.[^note] Upper.[^Q64ea98] Hex.[^q64EA98] Short.[^q12345] Long. Not hex.[^q64ea9z]\n\n[^1]: A source.\n[^note]: Named source.\n[^q12345]: Too short to be a quote id.",
+   "base_hash": "sha256:f9da1732e8c46d05",
+   "proposed_text": "# Doc\n\nA claim.[^1] Named.[^note] Upper.[^Q64ea98] Hex.[^q64EA98] Short.[^q12345] Long. Not hex.[^q64ea9z]\n\n[^1]: A source.\n[^note]: Named source.\n[^q12345]: Too short to be a quote id.",
+   "proposed_hash": "sha256:f9da1732e8c46d05"
+  },
+  {
+   "name": "mark-adjacent",
+   "why": "A suggestion right before a reference: the mark resolves (rejected for the base text, accepted for the proposed text) and the reference leaves either way.",
+   "input": "# Doc\n\nText {author=\"Claude (editor)\" date=\"2026-11-04\"++added++}[^q64ea98] end. A {author=\"Claude (editor)\" date=\"2026-11-04\"~~cat~>dog~~} sat.[^q1a2b3c4]\n\n[^q64ea98]: [Reviewer, 2026-10-23 14:12](../quotes/q64ea98.md)\n",
+   "base_text": "# Doc\n\nText  end. A cat sat.",
+   "base_hash": "sha256:204d5b5521463d1a",
+   "proposed_text": "# Doc\n\nText added end. A dog sat.",
+   "proposed_hash": "sha256:03ad80ac4bc8f39a",
+   "without_references": "# Doc\n\nText {author=\"Claude (editor)\" date=\"2026-11-04\"++added++} end. A {author=\"Claude (editor)\" date=\"2026-11-04\"~~cat~>dog~~} sat.\n"
+  },
+  {
+   "name": "reference-inside-a-suggestion",
+   "why": "What `suggest --cite` writes: the reference at the end of a suggestion's new text, the definition at the foot. Rejected, the reference drops with the text; accepted, it is stripped; the definition leaves in both.",
+   "input": "# Doc\n\nA {author=\"Claude (editor)\" date=\"2026-11-04\"~~cat sat~>dog sat.[^q64ea98]~~}{author=\"Claude (editor)\" date=\"2026-11-04\">>As the quote asks.<<}\n\n[^q64ea98]: [Reviewer, 2026-10-23 14:12](../quotes/q64ea98.md)\n",
+   "base_text": "# Doc\n\nA cat sat",
+   "base_hash": "sha256:8c9c9738f0de795e",
+   "proposed_text": "# Doc\n\nA dog sat.",
+   "proposed_hash": "sha256:4a0994c85d3d69b8",
+   "without_references": "# Doc\n\nA {author=\"Claude (editor)\" date=\"2026-11-04\"~~cat sat~>dog sat.~~}{author=\"Claude (editor)\" date=\"2026-11-04\">>As the quote asks.<<}\n"
+  },
+  {
+   "name": "u2028-in-a-definition-line",
+   "why": "Only \\n ends a line: a U+2028 LINE SEPARATOR inside a definition line does not end it, so the whole line leaves; one in prose stays. (JavaScript's `.` stops at U+2028; the strip uses [^\\n]* instead.)",
+   "input": "# Doc\n\nKeep\u2028this.[^q64ea98] More.\n\n[^q64ea98]: [Reviewer, 2026-10-23](../quotes/q64ea98.md)\u2028tail of the same line\n",
+   "base_text": "# Doc\n\nKeep\u2028this. More.",
+   "base_hash": "sha256:d4305f0ed46dc218",
+   "proposed_text": "# Doc\n\nKeep\u2028this. More.",
+   "proposed_hash": "sha256:d4305f0ed46dc218",
+   "without_references": "# Doc\n\nKeep\u2028this. More.\n"
+  },
+  {
+   "name": "u2029-is-not-a-line-start",
+   "why": "Only \\n starts a line: a label after a U+2029 PARAGRAPH SEPARATOR is not a definition line, so only the label leaves and the rest of that line stays. (JavaScript's multiline ^ starts a line after U+2029; the strip uses a \\n-only line start.)",
+   "input": "# Doc\n\nPara.\u2029[^q1a2b3c4]: not a definition line.\n\nText.[^q1a2b3c4]\n\n[^q1a2b3c4]: [Reviewer, 2026-10-24](../quotes/q1a2b3c4.md)\n",
+   "base_text": "# Doc\n\nPara.\u2029: not a definition line.\n\nText.",
+   "base_hash": "sha256:421fe81bf0d03c16",
+   "proposed_text": "# Doc\n\nPara.\u2029: not a definition line.\n\nText.",
+   "proposed_hash": "sha256:421fe81bf0d03c16"
+  },
+  {
+   "name": "full-document",
+   "why": "Front matter, a status line, comments, a highlight, AI text, and references together, as a design document holds them.",
+   "input": "---\ntitle: Sample\nstatus: accepted\nquotes: dev-docs/quotes/\n---\n# Sample\n\n> **Status:** accepted 2026-11-01\n\nIntro {author=\"Claude (editor)\" date=\"2026-11-04\"++new++} with a rule.[^q64ea98] {author=\"Pat\" date=\"2026-11-02\">>why?<<}\n\n## Terms\n\n{==plain==} and {=+ai text+=}.[^q1a2b3c4]\n\n[^q64ea98]: [Reviewer, 2026-10-23 14:12](../quotes/q64ea98.md)\n[^q1a2b3c4]: [Reviewer, 2026-10-24 11:53](../quotes/q1a2b3c4.md)\n",
+   "base_text": "# Sample\n\nIntro  with a rule.\n\n## Terms\n\nplain and ai text.",
+   "base_hash": "sha256:cd0be6d0d1848e21",
+   "proposed_text": "# Sample\n\nIntro new with a rule.\n\n## Terms\n\nplain and ai text.",
+   "proposed_hash": "sha256:818fb88af285d11f",
+   "without_references": "---\ntitle: Sample\nstatus: accepted\nquotes: dev-docs/quotes/\n---\n# Sample\n\n> **Status:** accepted 2026-11-01\n\nIntro {author=\"Claude (editor)\" date=\"2026-11-04\"++new++} with a rule. {author=\"Pat\" date=\"2026-11-02\">>why?<<}\n\n## Terms\n\n{==plain==} and {=+ai text+=}.\n"
+  }
+ ]
+}

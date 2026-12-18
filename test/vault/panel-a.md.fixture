@@ -1,0 +1,14 @@
+---
+title: A, not approved, work open
+---
+# Draft plan
+
+A paragraph to tighten.{author="Claude (editor)" date="2026-12-11">>Could this paragraph be shorter?<<}
+
+A paragraph with a table idea.{author="Claude (editor)" date="2026-12-10" resolved="2026-12-11">>Consider a table here.<<}
+
+A claim with a number.{author="Claude (checker)" date="2026-12-10" resolved="2026-12-11">>Cite the source.<<}
+
+An {==open highlight==} and a {resolved="2026-12-11"==resolved highlight==} in one line.
+
+The {author="Claude (editor)" date="2026-12-11"~~quick~>fast~~} reply went out.

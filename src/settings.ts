@@ -1,5 +1,6 @@
 import { App, PluginSettingTab, debounce, type SettingDefinitionItem } from "obsidian";
 import type TrackChangesCriticMarkupPlugin from "./main";
+import { AGENT_TOOL_URL, OTC_FORMAT } from "./otc-format";
 import { DEFAULT_FINALIZE, type FinalizeOptions } from "./operations";
 import type { ReplyDateStyle } from "./operations";
 import {
@@ -59,6 +60,12 @@ export interface TrackChangesCriticMarkupSettings {
   /** Show the vault-wide "N to review · M files" item in the status bar
    *  (hidden automatically when nothing is pending). On by default. */
   showPendingStatusBar: boolean;
+  /** Review panel, vault default: list resolved comment threads (off by
+   *  default). A note's own `otc_show` overrides it (review panel v2). */
+  panelShowResolved: boolean;
+  /** Review panel, vault default: list highlight cards, open and resolved (on
+   *  by default). Independent of panelShowResolved; `otc_show` overrides it. */
+  panelShowHighlights: boolean;
   /** Colour overrides for marks; `""` per entry keeps the built-in colour. */
   colors: MarkColors;
   /** Percentage multiplier on the tint alphas (100 = built-in strength). */
@@ -77,6 +84,8 @@ export const DEFAULT_SETTINGS: TrackChangesCriticMarkupSettings = {
   replyDateStyle: "date",
   panelLocation: "sidebar",
   showPendingStatusBar: true,
+  panelShowResolved: false,
+  panelShowHighlights: true,
   colors: { ...EMPTY_MARK_COLORS },
   markIntensity: DEFAULT_MARK_INTENSITY,
   finalize: { ...DEFAULT_FINALIZE },
@@ -165,6 +174,33 @@ export class TrackChangesCriticMarkupSettingsTab extends PluginSettingTab {
             name: "Show pending count in status bar",
             desc: "A vault-wide \"N to review · M files\" item in the status bar; click it to open the pending changes overview. Hidden when nothing is pending.",
             control: { type: "toggle", key: "showPendingStatusBar" },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: "Review panel: show by default",
+        items: [
+          {
+            name: "Resolved comments",
+            desc: "List resolved comment threads in the review panel, for every note, on every device that syncs plugin settings. A note's own choice (the panel's Show switches, saved as otc_show in that note) overrides this.",
+            control: { type: "toggle", key: "panelShowResolved" },
+          },
+          {
+            name: "Highlights",
+            desc: "List highlight cards, open and resolved, in the review panel, for every note, on every device that syncs plugin settings. A note's own choice overrides this.",
+            control: { type: "toggle", key: "panelShowHighlights" },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: `otc format ${OTC_FORMAT}`,
+        items: [
+          {
+            name: `This plugin speaks otc format ${OTC_FORMAT}`,
+            desc: "The frontmatter keys it shares with its partner, the Claude Code plugin obsidian-track-changes-agent that AI agents use to write suggestions and read your approval: otc_approved_*, otc_mode and otc_show. It reads version 1 keys too and writes only version 2.",
+            action: () => window.open(AGENT_TOOL_URL),
           },
         ],
       },
@@ -305,6 +341,8 @@ export class TrackChangesCriticMarkupSettingsTab extends PluginSettingTab {
     if (key === "readingShowComments") this.plugin.rerenderReadingViews();
     else if (key === "highlightChangedChars") this.plugin.refreshCharHighlighting();
     else if (key === "markIntensity") this.plugin.applyColors();
+    // Every open review panel follows a settings change (review panel v2).
+    this.plugin.refreshPanels();
   }
 
   private async resetColors(): Promise<void> {
