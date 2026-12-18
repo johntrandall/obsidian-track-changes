@@ -37,6 +37,15 @@ schema:
       approved_hash: { type: [string, "null"] }
       approved_whole_sha: { type: [string, "null"] }
       amended: { type: [string, "null"] }
+      otc_approved_by: { type: [string, "null"] }
+      otc_approved_at: { type: [string, "null"] }
+      otc_approved_via: { type: [string, "null"] }
+      otc_approved_sha: { type: [string, "null"] }
+      otc_approved_hash: { type: [string, "null"] }
+      otc_approved_whole_sha: { type: [string, "null"] }
+      otc_amended: { type: [string, "null"] }
+      otc_mode: { enum: [ignore, tracked, null] }
+      otc_show: { type: [array, string, "null"] }
 x-watchbill:
   awaiting_human: { field: status, values: [proposed] }
 ---
@@ -47,5 +56,5 @@ An architecture decision record in `dev-docs/decisions/`, `status: proposed` unt
 
 `depicted_in` (the design document that depicts the ADR) and `archived_to` (where it went when archived) are link fields (0.10.59; the copy editor's collection survey, section 10, proposals 2 and 3).
 
-`review` and the `approved_*` keys (0.10.69; garbage-chore-tracker's intake of 2026-10-23): an ADR can be the subject of a card that asks for its approval (`decide --asks approval --subject dev-docs/decisions/ADR-NNNN-….md`); the approval step then writes `review: whole` on it while the card is in front of the human and the approval record (`approved_by`, `approved_at`, `approved_via`, `approved_sha`, `approved_hash`, `approved_whole_sha`, `amended`) through the Track Changes tool's `approve` on his yes, as on a design document. The type carries them so the schema gate accepts what the step writes; `--refresh-bases` keeps a system's own added properties (a trailing `# comment` on the line included).
+`review` and the `approved_*` keys (0.10.69; garbage-chore-tracker's intake of 2026-10-23): an ADR can be the subject of a card that asks for its approval (`decide --asks approval --subject dev-docs/decisions/ADR-NNNN-….md`); the approval step then writes `review: whole` on it while the card is in front of the human and the approval record (`approved_by`, `approved_at`, `approved_via`, `approved_sha`, `approved_hash`, `approved_whole_sha`, `amended`) through the Track Changes tool's `approve` on his yes, as on a design document. The type carries them so the schema gate accepts what the step writes, and (0.10.104, otc format 2) the same keys prefixed `otc_` with `otc_mode` and `otc_show`, which the Track Changes tools write now; `--refresh-bases` keeps a system's own added properties (a trailing `# comment` on the line included).
 <!-- watchbill: end of the plugin's text -->

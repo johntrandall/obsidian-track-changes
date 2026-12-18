@@ -1,6 +1,6 @@
 ---
 type: design
-status: council-done
+status: archived
 date: 2026-12-11
 by: trackchg-architect-ho3 (session 0bc07504-a740-4dbc-a586-e94b0a84be02)
 ---

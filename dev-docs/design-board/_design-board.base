@@ -2,6 +2,7 @@ filters:
   and:
     - type == "decision"
     - system == "obsidian-track-changes"
+    - file.name != "_design-board-template"
     - file.name != "_substantive-template"
     - file.name != "_design-decisions-template"
 properties:
@@ -31,8 +32,8 @@ properties:
     displayName: Status
   _human_verdict:
     displayName: Lane
-  weight:
-    displayName: Weight
+  attention_weight:
+    displayName: Attention weight
   snooze_until:
     displayName: Snooze until
   previous_verdict:
@@ -69,6 +70,7 @@ views:
         - _human_verdict != "moot"
         - _human_verdict != "agents drafting"
         - _human_verdict != "agent editing"
+        - _human_verdict != "in Track Changes"
         - _human_verdict != "agent drafting"
     groupBy:
       property: topic
@@ -79,7 +81,7 @@ views:
       - topic_order
       - _human_verdict
       - kind
-      - weight
+      - attention_weight
       - question
       - recommendation
       - asked_by
@@ -97,12 +99,14 @@ views:
         - _human_verdict != "processed"
         - _human_verdict != "agents drafting"
         - _human_verdict != "agent editing"
+        - _human_verdict != "in Track Changes"
         - _human_verdict != "agent drafting"
     groupBy:
       property: _human_verdict
       direction: ASC
     groupOrder:
       - cycle operations
+      - to do
       - documents to review
       - new decisions
       - returning decisions
@@ -116,6 +120,8 @@ views:
       - after POC
       - after MVP
       - talk
+      - done
+      - "can't"
       - agent working
       - agent waiting
       - agent scheduled
@@ -123,7 +129,7 @@ views:
       - title
       - file.name
       - kind
-      - weight
+      - attention_weight
       - working_by
       - asked_by
       - recommendation
@@ -144,12 +150,14 @@ views:
         - _human_verdict != "processed"
         - _human_verdict != "agents drafting"
         - _human_verdict != "agent editing"
+        - _human_verdict != "in Track Changes"
         - _human_verdict != "agent drafting"
-        - weight == "quick"  # rename-ok: weight: the field's name until attention_weight is built
+        - attention_weight == "quick"
     groupBy:
       property: _human_verdict
       direction: ASC
     groupOrder:
+      - to do
       - documents to review
       - new decisions
       - returning decisions
@@ -163,6 +171,8 @@ views:
       - after POC
       - after MVP
       - talk
+      - done
+      - "can't"
       - agent working
       - agent waiting
       - agent scheduled
@@ -170,7 +180,7 @@ views:
       - title
       - file.name
       - kind
-      - weight
+      - attention_weight
       - working_by
       - asked_by
       - recommendation
@@ -191,12 +201,14 @@ views:
         - _human_verdict != "processed"
         - _human_verdict != "agents drafting"
         - _human_verdict != "agent editing"
+        - _human_verdict != "in Track Changes"
         - _human_verdict != "agent drafting"
-        - weight == "big"  # rename-ok: weight: the field's name until attention_weight is built
+        - attention_weight == "big"
     groupBy:
       property: _human_verdict
       direction: ASC
     groupOrder:
+      - to do
       - documents to review
       - new decisions
       - returning decisions
@@ -210,6 +222,8 @@ views:
       - after POC
       - after MVP
       - talk
+      - done
+      - "can't"
       - agent working
       - agent waiting
       - agent scheduled
@@ -217,7 +231,7 @@ views:
       - title
       - file.name
       - kind
-      - weight
+      - attention_weight
       - working_by
       - asked_by
       - recommendation
@@ -257,6 +271,7 @@ views:
         - _human_verdict != ""
         - _human_verdict != "agents drafting"
         - _human_verdict != "agent editing"
+        - _human_verdict != "in Track Changes"
         - _human_verdict != "agent drafting"
         - _human_verdict != "documents to review"
         - _human_verdict != "to review"
@@ -319,12 +334,14 @@ views:
         - _human_verdict != "processed"
         - _human_verdict != "agents drafting"
         - _human_verdict != "agent editing"
+        - _human_verdict != "in Track Changes"
         - _human_verdict != "agent drafting"
     groupBy:
       property: _human_verdict
       direction: ASC
     groupOrder:
       - cycle operations
+      - to do
       - documents to review
       - new decisions
       - returning decisions
@@ -338,6 +355,8 @@ views:
       - after POC
       - after MVP
       - talk
+      - done
+      - "can't"
       - agent working
       - agent waiting
       - agent scheduled
@@ -345,7 +364,7 @@ views:
       - title
       - file.name
       - kind
-      - weight
+      - attention_weight
       - working_by
       - asked_by
       - recommendation
